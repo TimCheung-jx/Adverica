@@ -1,0 +1,4555 @@
+{
+  "id": "CN-FMCG",
+  "version": "0.1.0",
+  "as_of": "2026-12-19",
+  "jurisdiction": "中国大陆",
+  "status": "draft_for_legal_review",
+  "purpose": "上市前内部风险筛查。级别代表工作流动作，不能直接认定违法或批准发布。",
+  "sources": {
+    "ad": {
+      "title": "中华人民共和国广告法",
+      "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_5474cf75173c45d6a0379730fb4e8d97.html"
+    },
+    "abs": {
+      "title": "广告绝对化用语执法指南",
+      "url": "https://www.samr.gov.cn/ggjgs/tzgg/art/2023/art_183b5cb48d9e4f0dba67f9f912a913ba.html"
+    },
+    "au": {
+      "title": "中华人民共和国反不正当竞争法（2025年修订）",
+      "url": "https://www.cnipa.gov.cn/art/2026/5/20/art_104_206437.html"
+    },
+    "online": {
+      "title": "互联网广告管理办法",
+      "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_d93a579afd45413e8576e4623fab348f.html"
+    },
+    "prod": {
+      "title": "中华人民共和国产品质量法",
+      "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_cc0398e33f8d4e4fb591940fde346cea.html"
+    },
+    "net": {
+      "title": "定量包装商品计量监督管理办法",
+      "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_7ca30c3e1b47458cace623dbaab78389.html"
+    },
+    "food": {
+      "title": "食品相关产品质量安全监督管理暂行办法",
+      "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_6949c690c99c42d381b42b0e75229c2c.html"
+    },
+    "det2": {
+      "title": "市场监管总局、教育部复用餐饮具清洗消毒工作指引（引述 GB 14930.1—2022）",
+      "url": "https://www.samr.gov.cn/spjys/tzgg/art/2024/art_86f2f52701004ef2b3f4919f18e6131d.html"
+    },
+    "dis": {
+      "title": "消毒管理办法",
+      "url": "https://www.nhc.gov.cn/wjw/c100221/202201/1560a37996834cd9baf51e9b7ccf6b14/files/%E6%B6%88%E6%AF%92%E7%AE%A1%E7%90%86%E5%8A%9E%E6%B3%95.pdf"
+    },
+    "chem": {
+      "title": "湖南省应急管理厅安全提示（非法律条文）",
+      "url": "https://yjt.hunan.gov.cn/yjt/tszt/aqzs/202002/t20200206_11171558.html"
+    },
+    "std": {
+      "title": "QB/T 5658—2021 洗衣凝珠（推荐性，目录页）",
+      "url": "https://std.samr.gov.cn/hb/search/stdHBDetailed?id=DCFDD71743A9AC85E05397BE0A0AF797"
+    },
+    "cos": {
+      "title": "化妆品监督管理条例",
+      "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_9f8b70e79a2242df96c6c290a0ac425b.html"
+    },
+    "eval": {
+      "title": "化妆品功效宣称评价规范",
+      "url": "https://yjj.scjgj.fujian.gov.cn/hzp/flfg/202107/t20210708_5642667.htm"
+    },
+    "kid": {
+      "title": "儿童化妆品监督管理规定",
+      "url": "https://www.ww.gov.cn/openness/grassroots/6603961/32847841.html"
+    },
+    "label": {
+      "title": "北京市化妆品审评检查中心第十九期问答（引述化妆品标签管理办法）",
+      "url": "https://yjj.beijing.gov.cn/yjj/xxcx/kpxc/hzp36/326071541/index.html"
+    },
+    "micro": {
+      "title": "福建省药监局标签专题（引述化妆品标签管理办法）",
+      "url": "https://yjj.scjgj.fujian.gov.cn/hzp/jgdt/202608/t20260810_7197875.htm"
+    },
+    "tooth": {
+      "title": "牙膏监督管理办法",
+      "url": "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_04c7b62f9106460e8174c8b00adc0347.html"
+    },
+    "tt": {
+      "title": "北京市化妆品审评检查中心第二十九期问答（引述牙膏备案资料管理规定及2023年第124号公告）",
+      "url": "https://yjj.beijing.gov.cn/yjj/xxcx/kpxc/hzp36/436334326/index.html"
+    },
+    "reg": {
+      "title": "GB 26396—2026 洗涤用品安全技术规范",
+      "url": "https://std.samr.gov.cn/gb/search/gbDetailed?id=511E7BD3E18281F9E06397BE0A0A229B"
+    },
+    "update": {
+      "title": "牙膏分类目录政策解读",
+      "url": "https://mpa.shaanxi.gov.cn/zfxxgk/fdzdgknr/zcfg/jsypf/202612/t20261214_3738554.html"
+    },
+    "safety": {
+      "title": "牙膏 安全通用技术要求解读",
+      "url": "https://yjj.sh.gov.cn/yzaq/20261204/33be3aabbf134ce18c7364123abc7fce.html"
+    },
+    "hair2": {
+      "url": "https://scjgj.gz.gov.cn/zmhd/cjwt/pthzpba/content/post_10607886.html",
+      "title": "广州市市场监管局普通化妆品备案问答（九十六期）"
+    }
+  },
+  "watch": [
+    {
+      "source": "reg",
+      "effective_from": "2027-05-01",
+      "note": "复核洗涤用品安全和标签要求，不提前用新强标拦截。",
+      "enabled": false
+    },
+    {
+      "source": "update",
+      "effective_from": "2027-05-01",
+      "note": "新备案适用新目录。此前已备案的应于2028-01-01前完成变更；变更前已生产或进口且无质量安全问题的存量按过渡政策核验。",
+      "enabled": false
+    },
+    {
+      "source": "safety",
+      "effective_from": "2028-06-01",
+      "note": "牙膏安全通用技术要求实施。按生产、进口时间及保质期核查存量。",
+      "enabled": false
+    }
+  ],
+  "categories": {
+    "F": "织物洗护",
+    "H": "家居清洁（含食品用洗涤剂）",
+    "C": "个护化妆品（普通、特殊、儿童）",
+    "T": "牙膏",
+    "D": "消毒产品分流初筛，需专项复核",
+    "U": "未定或不在四类内，含未定性漱口水"
+  },
+  "contract": {
+    "unit": "每次一个 SKU、一个版本。sku 检查一次，label 为完整最小销售单元（含法定可用的说明书、内外包装），claim 为单条语义宣称。包装营销语同时跑 claim。海报、详情、直播、文案按 claim 拆分。",
+    "input": {
+      "category": "枚举键",
+      "unit": "sku | label | claim",
+      "topics": "本单元经语义确认的主题 ID 数组。* 规则必跑，其他规则按 topic 精确匹配。一个片段可多主题。 即使无主题也必须执行 *。",
+      "facts": "键为规则中中文原子命题，值限 true / false / null。原子按当前宣称、产品和物料取值，不可跨片段共用豁免。"
+    },
+    "routing": "先确认真实产品属性。消毒剂、抗抑菌制剂不能仅按商品名归类。含儿童暗示时重跑儿童规则。关键词仅供召回，必须辨别否定、警示、引用、主体和图片语境。漏抽、未分类、识别不全或范围不明一律人工复核。 按 implies[category][topic] 补全父主题。防脱发同时标 special 和 human_trial，防断发仅标 trial；含多项功效须分别建立输入。",
+    "logic": "每个表达式是 OR 数组，内层数组为 AND。[] 表示恒假，[[]] 表示恒真。! 前缀取反。未知值取反仍未知；AND 假优先，OR 真优先，其次未知。",
+    "order": "类别、单元、主题匹配后，when 为假跳过，未知转 REVIEW；再查 exempt_if 为真记 EXEMPT；satisfied_if 为真记 SATISFIED；任一未知转 REVIEW；其余返回 action。豁免仅对当前规则生效。",
+    "evidence": "覆盖全部适用条件才可置真。已确认缺失或不符置假。未提交、OCR漏读、配方未知、无法量尺均置 null。只有人工核实完整标签后才能把未见字段置假。需保留原文、坐标、证据页码、来源版本、复核人。",
+    "actions": {
+      "BLOCK": "暂停发布并提交法务",
+      "PROOF": "补充或校验证明、修正标注",
+      "REVIEW": "人工核查适用性或缺失事实",
+      "TIP": "优化建议",
+      "EXEMPT": "仅该检查适用例外",
+      "SATISFIED": "当前检查满足",
+      "SKIP": "不适用"
+    },
+    "aggregate": "BLOCK > REVIEW > PROOF > TIP，保留全部发现并按 SKU + 版本 + 片段 + 规则去重。零命中不代表合规。",
+    "basis": "direct 为法条或规范直接要求；screen 为内部初筛口径，引用为背景，证据清单为建议路径；policy 为企业风控，不能表述成法定义务。",
+    "date": "本版按 as_of 快照。拟发布日到达 watch 节点后对应品类必须复核更新，禁止自动沿用。",
+    "topics": "hints 仅供候选召回。试验、特殊功效、特定人群、牙膏各功效等子主题应同时带 efficacy；量化引证并行选择 quantified 与 citation。防断发走 trial，不自动触发 special。各条豁免的原子事实未确认时保留未知。",
+    "coverage": "本规则包是核心条款子集。未穷尽强制标准、卫生安全技术要求、平台规则、数字标签试点及地方执法差异。SKU、标签、宣称分开执行；特殊许可及标准版本需外部核验。",
+    "example_note": "样例假定同款报告只有24小时观察记录，广告直接声称72小时持续控油。expected 只列关键断言。",
+    "runtime": "示例 evaluate.mjs 只计算单个单元。调用方负责版本检查、逐项证据提取、事实一致性校验、任务汇总和留痕。已明确用户没有证据用 false，未向用户查询或无法读取用 null。"
+  },
+  "rules": [
+    {
+      "id": "G001",
+      "name": "品类路由确认",
+      "categories": [
+        "F",
+        "H",
+        "C",
+        "T",
+        "D",
+        "U"
+      ],
+      "unit": "sku",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        []
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "产品类别及用途已核实"
+        ]
+      ],
+      "action": "REVIEW",
+      "basis": "screen",
+      "references": [
+        {
+          "source": "prod",
+          "clause": "27"
+        },
+        {
+          "source": "au",
+          "clause": "9"
+        }
+      ],
+      "evidence": [
+        "产品档案",
+        "注册备案或分类依据"
+      ],
+      "remedy": "核实用途与产品管理类别后选择对应规则"
+    },
+    {
+      "id": "G002",
+      "name": "非覆盖品类",
+      "categories": [
+        "U"
+      ],
+      "unit": "sku",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        []
+      ],
+      "exempt_if": [],
+      "satisfied_if": [],
+      "action": "REVIEW",
+      "basis": "policy",
+      "references": [
+        {
+          "source": "tooth",
+          "clause": "3"
+        }
+      ],
+      "evidence": [
+        "产品形态",
+        "用途与成分"
+      ],
+      "remedy": "漱口水等不得套牙膏规则，转专项审查"
+    },
+    {
+      "id": "G003",
+      "name": "语境与素材完整性",
+      "categories": [
+        "F",
+        "H",
+        "C",
+        "T",
+        "D",
+        "U"
+      ],
+      "unit": "claim",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        []
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "语义和覆盖范围已人工或可靠核实"
+        ]
+      ],
+      "action": "REVIEW",
+      "basis": "policy",
+      "references": [
+        {
+          "source": "au",
+          "clause": "9"
+        }
+      ],
+      "evidence": [
+        "原稿及关联角标"
+      ],
+      "remedy": "核对主语、否定、角标、图片和切片前后文"
+    },
+    {
+      "id": "G004",
+      "name": "商品绝对化表述",
+      "categories": [
+        "F",
+        "H",
+        "C",
+        "T",
+        "D",
+        "U"
+      ],
+      "unit": "claim",
+      "topic": "absolute",
+      "hints": [
+        "最佳",
+        "最高级",
+        "国家级",
+        "全网第一"
+      ],
+      "when": [
+        [
+          "属于广告"
+        ]
+      ],
+      "exempt_if": [
+        [
+          "仅表达理念态度或目标且不指向商品",
+          "事实可证"
+        ],
+        [
+          "不关联商品性能质量且无误导",
+          "事实可证"
+        ],
+        [
+          "仅同品牌或同企业自比",
+          "无误导且不贬低他人",
+          "事实可证"
+        ],
+        [
+          "仅使用时间方法或保存提示",
+          "无误导且不贬低他人",
+          "事实可证"
+        ],
+        [
+          "仅依据标准分级且可说明依据",
+          "无误导且不贬低他人",
+          "事实可证"
+        ],
+        [
+          "仅以名称型号注册商标或专利区分商品",
+          "无误导且不贬低他人",
+          "事实可证"
+        ],
+        [
+          "仅展示依国家规定评定的奖项称号",
+          "无误导且不贬低他人",
+          "事实可证"
+        ],
+        [
+          "有具体时空范围的顺序或销量销售额市占事实",
+          "无误导且不贬低他人",
+          "事实可证"
+        ]
+      ],
+      "satisfied_if": [],
+      "action": "BLOCK",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "ad",
+          "clause": "9(3)"
+        },
+        {
+          "source": "abs",
+          "clause": "第五至七条"
+        }
+      ],
+      "evidence": [
+        "比较对象",
+        "限定范围",
+        "事实依据"
+      ],
+      "remedy": "去掉无法适用例外的最高级表述，重新核对范围和证据"
+    },
+    {
+      "id": "G005",
+      "name": "引证数据来源",
+      "categories": [
+        "F",
+        "H",
+        "C",
+        "T",
+        "D",
+        "U"
+      ],
+      "unit": "claim",
+      "topic": "citation",
+      "hints": [
+        "数据表明",
+        "调查显示",
+        "实测",
+        "98%"
+      ],
+      "when": [
+        [
+          "属于广告"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "引证真实准确",
+          "已标明出处",
+          "已注明全部适用范围和期限或确无此限制"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "ad",
+          "clause": "11"
+        }
+      ],
+      "evidence": [
+        "原始报告",
+        "调查统计口径",
+        "页面角标"
+      ],
+      "remedy": "就近注明来源，有适用范围或期限时一并列明"
+    },
+    {
+      "id": "G006",
+      "name": "宣称与证据不一致",
+      "categories": [
+        "F",
+        "H",
+        "C",
+        "T",
+        "D",
+        "U"
+      ],
+      "unit": "claim",
+      "topic": "quantified",
+      "hints": [
+        "72小时",
+        "99.9%",
+        "三倍"
+      ],
+      "when": [
+        [
+          "已取得可比证据"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "宣称与证据不存在实质冲突"
+        ]
+      ],
+      "action": "BLOCK",
+      "basis": "screen",
+      "references": [
+        {
+          "source": "ad",
+          "clause": "8及28"
+        },
+        {
+          "source": "au",
+          "clause": "9"
+        }
+      ],
+      "evidence": [
+        "同款报告",
+        "量纲",
+        "终点",
+        "方法",
+        "样本",
+        "条件",
+        "期间"
+      ],
+      "remedy": "暂停使用超出报告范围的数字，改用实证支持的范围"
+    },
+    {
+      "id": "G007",
+      "name": "量化证明完整性",
+      "categories": [
+        "F",
+        "H",
+        "C",
+        "T",
+        "D",
+        "U"
+      ],
+      "unit": "claim",
+      "topic": "quantified",
+      "hints": [
+        "倍",
+        "小时",
+        "百分比"
+      ],
+      "when": [
+        []
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "已取得可比证据",
+          "同款同条件且覆盖完整宣称"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "screen",
+      "references": [
+        {
+          "source": "au",
+          "clause": "9"
+        }
+      ],
+      "evidence": [
+        "产品版本",
+        "测试条件",
+        "原始数值"
+      ],
+      "remedy": "已确认无可比证据时补证；证据与宣称冲突时暂停，严禁外推。"
+    },
+    {
+      "id": "G008",
+      "name": "销量排名范围",
+      "categories": [
+        "F",
+        "H",
+        "C",
+        "T",
+        "D",
+        "U"
+      ],
+      "unit": "claim",
+      "topic": "ranking",
+      "hints": [
+        "销量第一",
+        "连续领先"
+      ],
+      "when": [
+        []
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "排序范围明确",
+          "排名与统计结果一致"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "screen",
+      "references": [
+        {
+          "source": "ad",
+          "clause": "11"
+        },
+        {
+          "source": "au",
+          "clause": "9"
+        }
+      ],
+      "evidence": [
+        "可核验的销售或调研数据"
+      ],
+      "remedy": "明确渠道、地域、时间、品类与统计方法"
+    },
+    {
+      "id": "G009",
+      "name": "专利状态与对应关系",
+      "categories": [
+        "F",
+        "H",
+        "C",
+        "T",
+        "D",
+        "U"
+      ],
+      "unit": "claim",
+      "topic": "patent",
+      "hints": [
+        "专利配方",
+        "国家专利"
+      ],
+      "when": [
+        [
+          "属于广告"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "已获有效专利且覆盖该产品或方法"
+        ]
+      ],
+      "action": "BLOCK",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "ad",
+          "clause": "12"
+        }
+      ],
+      "evidence": [
+        "授权状态",
+        "保护范围",
+        "产品映射"
+      ],
+      "remedy": "删除把申请中或失效专利当授权专利的宣传"
+    },
+    {
+      "id": "G010",
+      "name": "专利标注",
+      "categories": [
+        "F",
+        "H",
+        "C",
+        "T",
+        "D",
+        "U"
+      ],
+      "unit": "claim",
+      "topic": "patent",
+      "hints": [
+        "专利"
+      ],
+      "when": [
+        [
+          "属于广告"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "专利号正确标明",
+          "专利种类正确标明"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "ad",
+          "clause": "12"
+        }
+      ],
+      "evidence": [
+        "授权文件与版面"
+      ],
+      "remedy": "同时标明专利号和种类"
+    },
+    {
+      "id": "G011",
+      "name": "贬低其他经营者",
+      "categories": [
+        "F",
+        "H",
+        "C",
+        "T",
+        "D",
+        "U"
+      ],
+      "unit": "claim",
+      "topic": "disparage",
+      "hints": [
+        "竞品都是",
+        "别家有毒"
+      ],
+      "when": [
+        [
+          "属于广告"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "已排除贬低他人商品服务"
+        ]
+      ],
+      "action": "BLOCK",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "ad",
+          "clause": "13"
+        }
+      ],
+      "evidence": [
+        "完整比较画面与对象"
+      ],
+      "remedy": "删去贬损性评价，另核比较依据"
+    },
+    {
+      "id": "G012",
+      "name": "非医药广告涉及治疗或医疗用语",
+      "categories": [
+        "F",
+        "H",
+        "C",
+        "T",
+        "D",
+        "U"
+      ],
+      "unit": "claim",
+      "topic": "medical",
+      "hints": [
+        "根治",
+        "消炎",
+        "药效",
+        "治疗"
+      ],
+      "when": [
+        [
+          "属于广告"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "已排除疾病治疗医疗用语及药械混淆"
+        ]
+      ],
+      "action": "BLOCK",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "ad",
+          "clause": "17"
+        }
+      ],
+      "evidence": [
+        "原句及画面",
+        "产品身份"
+      ],
+      "remedy": "移除治疗或药械暗示，保留实际用途"
+    },
+    {
+      "id": "G013",
+      "name": "代言使用真实性",
+      "categories": [
+        "F",
+        "H",
+        "C",
+        "T",
+        "D",
+        "U"
+      ],
+      "unit": "claim",
+      "topic": "endorsement",
+      "hints": [
+        "亲测",
+        "推荐"
+      ],
+      "when": [
+        [
+          "属于广告",
+          "构成广告代言"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "代言人真实使用且推荐有事实依据"
+        ]
+      ],
+      "action": "BLOCK",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "ad",
+          "clause": "38"
+        }
+      ],
+      "evidence": [
+        "代言身份",
+        "体验留档"
+      ],
+      "remedy": "核实实际使用和事实依据，不能虚构体验"
+    },
+    {
+      "id": "G014",
+      "name": "未满十周岁代言",
+      "categories": [
+        "F",
+        "H",
+        "C",
+        "T",
+        "D",
+        "U"
+      ],
+      "unit": "claim",
+      "topic": "endorsement",
+      "hints": [
+        "小朋友推荐"
+      ],
+      "when": [
+        [
+          "属于广告",
+          "构成广告代言"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "代言人已满十周岁"
+        ]
+      ],
+      "action": "BLOCK",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "ad",
+          "clause": "38"
+        }
+      ],
+      "evidence": [
+        "年龄与推荐证明行为"
+      ],
+      "remedy": "撤下不符合年龄要求的代言；区分单纯出镜"
+    },
+    {
+      "id": "G015",
+      "name": "种草测评带购买方式",
+      "categories": [
+        "F",
+        "H",
+        "C",
+        "T",
+        "D",
+        "U"
+      ],
+      "unit": "claim",
+      "topic": "native_ad",
+      "hints": [
+        "测评",
+        "购物链接"
+      ],
+      "when": [
+        [
+          "属于广告",
+          "互联网知识分享体验或测评推销",
+          "附有购买方式"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "已显著标明广告"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "online",
+          "clause": "9"
+        }
+      ],
+      "evidence": [
+        "发布页与购买入口"
+      ],
+      "remedy": "显著标明广告，另核整体可识别性"
+    },
+    {
+      "id": "G016",
+      "name": "附赠信息不完整",
+      "categories": [
+        "F",
+        "H",
+        "C",
+        "T",
+        "D",
+        "U"
+      ],
+      "unit": "claim",
+      "topic": "offer",
+      "hints": [
+        "买一赠一",
+        "加赠"
+      ],
+      "when": [
+        [
+          "属于广告"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "赠品信息和领取条件齐全"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "ad",
+          "clause": "8"
+        }
+      ],
+      "evidence": [
+        "活动细则"
+      ],
+      "remedy": "列清赠品种类规格数量、期限与方式"
+    },
+    {
+      "id": "G017",
+      "name": "无条件安全保证",
+      "categories": [
+        "F",
+        "H",
+        "C",
+        "T",
+        "D",
+        "U"
+      ],
+      "unit": "claim",
+      "topic": "safety",
+      "hints": [
+        "绝对无毒",
+        "零风险",
+        "100%安全"
+      ],
+      "when": [
+        []
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "安全描述有证据且未隐去风险"
+        ]
+      ],
+      "action": "REVIEW",
+      "basis": "screen",
+      "references": [
+        {
+          "source": "au",
+          "clause": "9"
+        }
+      ],
+      "evidence": [
+        "安全评价",
+        "适用限制"
+      ],
+      "remedy": "核查人群、接触途径与边界，去掉无依据保证"
+    },
+    {
+      "id": "G018",
+      "name": "角标关联",
+      "categories": [
+        "F",
+        "H",
+        "C",
+        "T",
+        "D",
+        "U"
+      ],
+      "unit": "claim",
+      "topic": "footnote",
+      "hints": [
+        "*",
+        "注"
+      ],
+      "when": [
+        []
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "角标清晰且唯一关联对应说明"
+        ]
+      ],
+      "action": "TIP",
+      "basis": "policy",
+      "references": [
+        {
+          "source": "ad",
+          "clause": "11"
+        }
+      ],
+      "evidence": [
+        "版面坐标",
+        "注释内容"
+      ],
+      "remedy": "让星号与说明可对应；独立核查数据来源"
+    },
+    {
+      "id": "P001",
+      "name": "包装覆盖完整性",
+      "categories": [
+        "F",
+        "H",
+        "C",
+        "T",
+        "D"
+      ],
+      "unit": "label",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        []
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "全部适用面已核验"
+        ]
+      ],
+      "action": "REVIEW",
+      "basis": "policy",
+      "references": [
+        {
+          "source": "prod",
+          "clause": "27"
+        }
+      ],
+      "evidence": [
+        "完整包装原稿"
+      ],
+      "remedy": "补齐展开图、内外包装、说明书和喷码位"
+    },
+    {
+      "id": "P002",
+      "name": "净含量标注",
+      "categories": [
+        "F",
+        "H",
+        "C",
+        "T",
+        "D"
+      ],
+      "unit": "label",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        [
+          "属定量包装且适用一般净含量规定"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "显著清晰且数字单位正确",
+          "有净含量引导词"
+        ],
+        [
+          "显著清晰且数字单位正确",
+          "按长度面积或计数标注"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "net",
+          "clause": "5及10"
+        }
+      ],
+      "evidence": [
+        "包装实样",
+        "计量方式"
+      ],
+      "remedy": "按适用计量规则核对数字、单位和引导词"
+    },
+    {
+      "id": "P003",
+      "name": "净含量最小字高",
+      "categories": [
+        "F",
+        "H",
+        "C",
+        "T",
+        "D"
+      ],
+      "unit": "label",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        [
+          "属定量包装且适用一般净含量规定"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "实测字符高度满足对应档位"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "net",
+          "clause": "6及附件2、10"
+        }
+      ],
+      "evidence": [
+        "刀版尺寸",
+        "实测毫米值",
+        "适用档位"
+      ],
+      "remedy": "按标称量和单位核对实物字高，不凭图片像素断定"
+    },
+    {
+      "id": "P004",
+      "name": "组合装计量",
+      "categories": [
+        "F",
+        "H",
+        "C",
+        "T",
+        "D"
+      ],
+      "unit": "label",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        [
+          "属定量包装且适用一般净含量规定",
+          "多件组合装"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "各品种组合计量满足第七条"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "net",
+          "clause": "7及10"
+        }
+      ],
+      "evidence": [
+        "各单品",
+        "规格和件数"
+      ],
+      "remedy": "同种可标单件净含量和总件数或总净含量；异种按第七条核对"
+    },
+    {
+      "id": "P005",
+      "name": "产品质量检验合格证明",
+      "categories": [
+        "F",
+        "H"
+      ],
+      "unit": "label",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        [
+          "适用产品质量法包装标识义务"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "有产品质量检验合格证明"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "prod",
+          "clause": "27(1)"
+        }
+      ],
+      "evidence": [
+        "合格标识或随附证明"
+      ],
+      "remedy": "核对随附合格证明，不能只看正面"
+    },
+    {
+      "id": "P006",
+      "name": "中文名称及生产厂信息",
+      "categories": [
+        "F",
+        "H"
+      ],
+      "unit": "label",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        [
+          "适用产品质量法包装标识义务"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "中文品名厂名厂址均完整"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "prod",
+          "clause": "27(2)"
+        }
+      ],
+      "evidence": [
+        "标签与工厂资料"
+      ],
+      "remedy": "补齐中文品名、生产厂厂名和厂址"
+    },
+    {
+      "id": "P007",
+      "name": "限期产品日期",
+      "categories": [
+        "F",
+        "H"
+      ],
+      "unit": "label",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        [
+          "限期使用产品"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "日期组合正确且清晰显著"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "prod",
+          "clause": "27(4)"
+        }
+      ],
+      "evidence": [
+        "喷码和标示位置"
+      ],
+      "remedy": "核对生产日期及安全使用期或失效日期的显著标示"
+    },
+    {
+      "id": "P008",
+      "name": "误用警示",
+      "categories": [
+        "F",
+        "H"
+      ],
+      "unit": "label",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        [
+          "误用易损坏产品或可能危及人身财产"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "具备适当警示标志或中文警示"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "prod",
+          "clause": "27(5)"
+        }
+      ],
+      "evidence": [
+        "安全资料",
+        "误用场景"
+      ],
+      "remedy": "核对与真实危害相符的警示标志或中文警示"
+    },
+    {
+      "id": "P009",
+      "name": "特殊储运提示",
+      "categories": [
+        "F",
+        "H"
+      ],
+      "unit": "label",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        [
+          "危险物品或有特殊储运要求"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "包装及警示和储运注意事项符合适用要求"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "prod",
+          "clause": "28"
+        }
+      ],
+      "evidence": [
+        "危险性分类",
+        "储运条件"
+      ],
+      "remedy": "核对包装与储运警示要求"
+    },
+    {
+      "id": "W001",
+      "name": "普通清洁品消毒用途冲突",
+      "categories": [
+        "F",
+        "H"
+      ],
+      "unit": "claim",
+      "topic": "disinfection",
+      "hints": [
+        "杀菌消毒",
+        "灭活病毒"
+      ],
+      "when": [
+        [
+          "已确认仅普通清洁用途",
+          "确属消毒用途宣称"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [],
+      "action": "BLOCK",
+      "basis": "screen",
+      "references": [
+        {
+          "source": "dis",
+          "clause": "26及31"
+        },
+        {
+          "source": "au",
+          "clause": "9"
+        }
+      ],
+      "evidence": [
+        "用途",
+        "作用对象",
+        "配方与产品分类"
+      ],
+      "remedy": "已定性为普通清洁品时暂停消毒用途宣传；如分类有误，转消毒专审"
+    },
+    {
+      "id": "W002",
+      "name": "消毒边界待核",
+      "categories": [
+        "F",
+        "H"
+      ],
+      "unit": "claim",
+      "topic": "disinfection",
+      "hints": [
+        "杀菌",
+        "消毒",
+        "抑菌"
+      ],
+      "when": [
+        [
+          "!确属消毒用途宣称"
+        ],
+        [
+          "!已确认仅普通清洁用途"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "已排除消毒用途且分类依据充分"
+        ]
+      ],
+      "action": "REVIEW",
+      "basis": "screen",
+      "references": [
+        {
+          "source": "dis",
+          "clause": "26及31"
+        }
+      ],
+      "evidence": [
+        "作用机制",
+        "使用方式",
+        "监管分类"
+      ],
+      "remedy": "区分物理洗除、抗抑菌与消毒用途，不以单个关键词或生产许可代替分类"
+    },
+    {
+      "id": "W003",
+      "name": "除菌或抑菌证据范围",
+      "categories": [
+        "F",
+        "H"
+      ],
+      "unit": "claim",
+      "topic": "microbe",
+      "hints": [
+        "除菌",
+        "抗菌",
+        "抑菌"
+      ],
+      "when": [
+        []
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "同款试验覆盖目标菌种条件和终点",
+          "宣传未超出测试结论"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "screen",
+      "references": [
+        {
+          "source": "au",
+          "clause": "9"
+        },
+        {
+          "source": "ad",
+          "clause": "11"
+        }
+      ],
+      "evidence": [
+        "试验报告",
+        "菌种",
+        "载体",
+        "浓度",
+        "时间",
+        "检测方法"
+      ],
+      "remedy": "区分去除率、抑菌率与杀灭率，按证据限定对象和条件"
+    },
+    {
+      "id": "W004",
+      "name": "配方与成分宣称",
+      "categories": [
+        "F",
+        "H"
+      ],
+      "unit": "claim",
+      "topic": "composition",
+      "hints": [
+        "零添加",
+        "无磷",
+        "天然"
+      ],
+      "when": [
+        []
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "成分对象明确且配方或检测支持"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "screen",
+      "references": [
+        {
+          "source": "au",
+          "clause": "9"
+        }
+      ],
+      "evidence": [
+        "配方",
+        "原料规格和必要检测"
+      ],
+      "remedy": "明确不含或添加的具体对象及限度"
+    },
+    {
+      "id": "W005",
+      "name": "环境属性宣称",
+      "categories": [
+        "F",
+        "H"
+      ],
+      "unit": "claim",
+      "topic": "environment",
+      "hints": [
+        "可降解",
+        "零污染"
+      ],
+      "when": [
+        []
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "环境指标范围明确且证据一致"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "screen",
+      "references": [
+        {
+          "source": "au",
+          "clause": "9"
+        }
+      ],
+      "evidence": [
+        "试验对象",
+        "降解方法",
+        "包装证明"
+      ],
+      "remedy": "限定适用对象，不能以某一原料代替整品"
+    },
+    {
+      "id": "D001",
+      "name": "消毒产品专项分流",
+      "categories": [
+        "D"
+      ],
+      "unit": "sku",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        []
+      ],
+      "exempt_if": [],
+      "satisfied_if": [],
+      "action": "REVIEW",
+      "basis": "policy",
+      "references": [
+        {
+          "source": "dis",
+          "clause": "26及31"
+        }
+      ],
+      "evidence": [
+        "产品身份",
+        "适用标准",
+        "主体资质"
+      ],
+      "remedy": "不得仅凭卫消证字放行，转产品分类、标签标准和资质专项复核"
+    },
+    {
+      "id": "D002",
+      "name": "新消毒产品许可",
+      "categories": [
+        "D"
+      ],
+      "unit": "sku",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        [
+          "属于新消毒产品"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "有效许可批件匹配"
+        ]
+      ],
+      "action": "BLOCK",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "dis",
+          "clause": "26"
+        }
+      ],
+      "evidence": [
+        "批件及对应产品"
+      ],
+      "remedy": "核验新消毒产品卫生许可批件"
+    },
+    {
+      "id": "D003",
+      "name": "卫生安全评价与备案",
+      "categories": [
+        "D"
+      ],
+      "unit": "sku",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        [
+          "!属于新消毒产品",
+          "属消毒剂消毒器械或卫生用品中的抗抑菌制剂"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "已完成符合要求的卫生安全评价",
+          "上市备案已核验"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "dis",
+          "clause": "26"
+        }
+      ],
+      "evidence": [
+        "卫生安全评价报告",
+        "备案信息"
+      ],
+      "remedy": "核验非新产品对应评价与上市备案"
+    },
+    {
+      "id": "D004",
+      "name": "消毒产品治疗暗示",
+      "categories": [
+        "D"
+      ],
+      "unit": "claim",
+      "topic": "medical",
+      "hints": [
+        "治疗皮炎",
+        "根治"
+      ],
+      "when": [
+        []
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "已排除疾病治疗暗示"
+        ]
+      ],
+      "action": "BLOCK",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "dis",
+          "clause": "31"
+        }
+      ],
+      "evidence": [
+        "完整原文及图像"
+      ],
+      "remedy": "去掉标签、说明书或宣传中的疾病治疗暗示"
+    },
+    {
+      "id": "F001",
+      "name": "去污倍数及基准",
+      "categories": [
+        "F"
+      ],
+      "unit": "claim",
+      "topic": "wash_power",
+      "hints": [
+        "8倍洁净",
+        "去污力翻倍"
+      ],
+      "when": [
+        []
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "对照可追溯",
+          "污渍用量和洗涤条件与宣称相符"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "screen",
+      "references": [
+        {
+          "source": "au",
+          "clause": "9"
+        },
+        {
+          "source": "ad",
+          "clause": "8及11"
+        }
+      ],
+      "evidence": [
+        "同条件对照",
+        "污布",
+        "温度",
+        "剂量"
+      ],
+      "remedy": "写明对比基准和用量，避免把单污布结果外推"
+    },
+    {
+      "id": "F002",
+      "name": "浓缩及等效用量",
+      "categories": [
+        "F"
+      ],
+      "unit": "claim",
+      "topic": "dose",
+      "hints": [
+        "一颗顶八盖",
+        "浓缩"
+      ],
+      "when": [
+        []
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "折算基准明确且等效性经验证"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "screen",
+      "references": [
+        {
+          "source": "au",
+          "clause": "9"
+        }
+      ],
+      "evidence": [
+        "净重",
+        "量盖容量",
+        "负载量",
+        "洗净试验"
+      ],
+      "remedy": "区分浓缩倍数和等效洗净表现"
+    },
+    {
+      "id": "F003",
+      "name": "留香时长",
+      "categories": [
+        "F"
+      ],
+      "unit": "claim",
+      "topic": "fragrance",
+      "hints": [
+        "持久留香",
+        "72小时留香"
+      ],
+      "when": [
+        []
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "时长及使用场景均被覆盖"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "screen",
+      "references": [
+        {
+          "source": "au",
+          "clause": "9"
+        }
+      ],
+      "evidence": [
+        "织物",
+        "晾晒",
+        "储存条件",
+        "感官或仪器结果"
+      ],
+      "remedy": "注明测试环境，不把密闭静置外推至穿着"
+    },
+    {
+      "id": "F004",
+      "name": "除螨与杀螨",
+      "categories": [
+        "F"
+      ],
+      "unit": "claim",
+      "topic": "mite",
+      "hints": [
+        "除螨",
+        "杀螨"
+      ],
+      "when": [
+        []
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "试验端点及条件与除螨宣称一致"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "screen",
+      "references": [
+        {
+          "source": "au",
+          "clause": "9"
+        }
+      ],
+      "evidence": [
+        "螨种",
+        "方法",
+        "去除或杀灭数据"
+      ],
+      "remedy": "区分洗去与杀灭，删除未测端点"
+    },
+    {
+      "id": "F005",
+      "name": "衣物适用性",
+      "categories": [
+        "F"
+      ],
+      "unit": "claim",
+      "topic": "fabric",
+      "hints": [
+        "不伤衣",
+        "真丝可用"
+      ],
+      "when": [
+        []
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "支持宣称的全部织物和使用条件"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "screen",
+      "references": [
+        {
+          "source": "au",
+          "clause": "9"
+        }
+      ],
+      "evidence": [
+        "面料",
+        "色牢度与兼容性试验"
+      ],
+      "remedy": "标出不适用面料或使用限制"
+    },
+    {
+      "id": "F006",
+      "name": "婴幼儿衣物适用",
+      "categories": [
+        "F"
+      ],
+      "unit": "claim",
+      "topic": "baby",
+      "hints": [
+        "婴儿专用",
+        "宝宝衣物"
+      ],
+      "when": [
+        []
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "婴幼儿织物用途有依据且未外推人体功效"
+        ]
+      ],
+      "action": "REVIEW",
+      "basis": "screen",
+      "references": [
+        {
+          "source": "au",
+          "clause": "9"
+        }
+      ],
+      "evidence": [
+        "衣物残留",
+        "漂洗条件和安全资料"
+      ],
+      "remedy": "明确限于洗衣用途，不能外推皮肤治疗效果"
+    },
+    {
+      "id": "F007",
+      "name": "凝珠防误食",
+      "categories": [
+        "F"
+      ],
+      "unit": "label",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        [
+          "洗衣凝珠"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "已标儿童不可触及及防误食警示"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "policy",
+      "references": [
+        {
+          "source": "prod",
+          "clause": "27(5)"
+        },
+        {
+          "source": "std",
+          "clause": "推荐标准目录"
+        }
+      ],
+      "evidence": [
+        "凝珠包装警示",
+        "执行标准版本"
+      ],
+      "remedy": "按企业要求加儿童接触和误食警示，核对实际执行标准原文"
+    },
+    {
+      "id": "F008",
+      "name": "凝珠外观与开启风险",
+      "categories": [
+        "F"
+      ],
+      "unit": "label",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        [
+          "洗衣凝珠"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "已评估误食风险且防护妥当"
+        ]
+      ],
+      "action": "REVIEW",
+      "basis": "policy",
+      "references": [
+        {
+          "source": "prod",
+          "clause": "27(5)"
+        }
+      ],
+      "evidence": [
+        "包装样品",
+        "开启评估"
+      ],
+      "remedy": "复核糖果化视觉和儿童易开启风险"
+    },
+    {
+      "id": "H001",
+      "name": "食品用洗涤剂识别",
+      "categories": [
+        "H"
+      ],
+      "unit": "sku",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        []
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "食品用洗涤剂归类已经核实"
+        ]
+      ],
+      "action": "REVIEW",
+      "basis": "screen",
+      "references": [
+        {
+          "source": "food",
+          "clause": "38"
+        },
+        {
+          "source": "det2",
+          "clause": "洗涤剂产品质量要求"
+        }
+      ],
+      "evidence": [
+        "用途说明及产品类别"
+      ],
+      "remedy": "根据直接洗食品或洗食品接触器具分流，普通清洁剂不得误套"
+    },
+    {
+      "id": "H002",
+      "name": "食品用洗涤剂类别标识",
+      "categories": [
+        "H"
+      ],
+      "unit": "label",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        [
+          "食品用洗涤剂"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "已正确标明A类或B类"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "det2",
+          "clause": "洗涤剂产品质量要求"
+        }
+      ],
+      "evidence": [
+        "最小包装和品类证明"
+      ],
+      "remedy": "核对最小销售包装的A类或B类标识"
+    },
+    {
+      "id": "H003",
+      "name": "直接清洗食品用途",
+      "categories": [
+        "H"
+      ],
+      "unit": "claim",
+      "topic": "food_wash",
+      "hints": [
+        "清洗果蔬",
+        "直接洗水果"
+      ],
+      "when": [
+        []
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "确为A类且用途覆盖该食品"
+        ]
+      ],
+      "action": "BLOCK",
+      "basis": "screen",
+      "references": [
+        {
+          "source": "det2",
+          "clause": "洗涤剂产品质量要求"
+        },
+        {
+          "source": "au",
+          "clause": "9"
+        }
+      ],
+      "evidence": [
+        "A类适用证明",
+        "标签用途"
+      ],
+      "remedy": "无直接清洗食品适用依据时撤下果蔬等直洗表述"
+    },
+    {
+      "id": "H004",
+      "name": "食品接触与食用混淆",
+      "categories": [
+        "H"
+      ],
+      "unit": "claim",
+      "topic": "edible",
+      "hints": [
+        "可食用",
+        "放心喝",
+        "食品级"
+      ],
+      "when": [
+        []
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "已排除可食用或入口安全暗示"
+        ]
+      ],
+      "action": "BLOCK",
+      "basis": "screen",
+      "references": [
+        {
+          "source": "au",
+          "clause": "9"
+        }
+      ],
+      "evidence": [
+        "用途和原画面"
+      ],
+      "remedy": "移除误导食用暗示，准确说明清洗对象"
+    },
+    {
+      "id": "H005",
+      "name": "食品相关产品主体标识",
+      "categories": [
+        "H"
+      ],
+      "unit": "label",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        [
+          "食品用洗涤剂",
+          "适用第十五条主体信息一般要求"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "产品名称及生产者名称地址联系方式完整"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "food",
+          "clause": "15及38"
+        }
+      ],
+      "evidence": [
+        "完整标签"
+      ],
+      "remedy": "核对名称、生产者名称地址及联系方式"
+    },
+    {
+      "id": "H006",
+      "name": "食品相关产品标准与使用信息",
+      "categories": [
+        "H"
+      ],
+      "unit": "label",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        [
+          "食品用洗涤剂",
+          "适用第十五条标准与使用信息一般要求"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "适用标识项目逐项齐备"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "food",
+          "clause": "15及38"
+        }
+      ],
+      "evidence": [
+        "标准及标签逐项表"
+      ],
+      "remedy": "核对执行标准、材质类别、注意或警示及适用的食品接触标记"
+    },
+    {
+      "id": "H007",
+      "name": "食品相关产品日期标识",
+      "categories": [
+        "H"
+      ],
+      "unit": "label",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        [
+          "食品用洗涤剂",
+          "适用食品相关产品日期要求"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "按适用要求标明生产日期与保质期"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "food",
+          "clause": "15"
+        }
+      ],
+      "evidence": [
+        "喷码与标识"
+      ],
+      "remedy": "核对生产日期及适用的保质期"
+    },
+    {
+      "id": "H008",
+      "name": "不安全混用指引",
+      "categories": [
+        "H"
+      ],
+      "unit": "claim",
+      "topic": "unsafe_mix",
+      "hints": [
+        "84",
+        "洁厕灵",
+        "混用"
+      ],
+      "when": [
+        [
+          "明确鼓励含氯消毒剂和酸性清洁剂混用"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [],
+      "action": "BLOCK",
+      "basis": "policy",
+      "references": [
+        {
+          "source": "chem",
+          "clause": "安全提示"
+        }
+      ],
+      "evidence": [
+        "配方危险性",
+        "完整操作语境"
+      ],
+      "remedy": "删除鼓励将含氯消毒剂与酸性清洁剂混用的指引，保留禁止混用警示"
+    },
+    {
+      "id": "H009",
+      "name": "材质适用性",
+      "categories": [
+        "H"
+      ],
+      "unit": "claim",
+      "topic": "surface",
+      "hints": [
+        "不腐蚀",
+        "全材质适用"
+      ],
+      "when": [
+        []
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "全部宣称材质经相应条件验证"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "screen",
+      "references": [
+        {
+          "source": "au",
+          "clause": "9"
+        }
+      ],
+      "evidence": [
+        "材质腐蚀",
+        "涂层兼容性数据"
+      ],
+      "remedy": "限定适用表面及接触条件"
+    },
+    {
+      "id": "H010",
+      "name": "免洗与无残留",
+      "categories": [
+        "H"
+      ],
+      "unit": "claim",
+      "topic": "rinse",
+      "hints": [
+        "免冲洗",
+        "零残留"
+      ],
+      "when": [
+        []
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "证据覆盖实际冲洗条件和残留范围"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "screen",
+      "references": [
+        {
+          "source": "au",
+          "clause": "9"
+        }
+      ],
+      "evidence": [
+        "检出限",
+        "表面",
+        "使用条件与安全资料"
+      ],
+      "remedy": "避免把特定检出限下未检出写成绝对无残留"
+    },
+    {
+      "id": "H011",
+      "name": "快速去油",
+      "categories": [
+        "H"
+      ],
+      "unit": "claim",
+      "topic": "grease",
+      "hints": [
+        "一喷即净",
+        "秒溶油污"
+      ],
+      "when": [
+        []
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "测试覆盖实际去油时间和条件"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "screen",
+      "references": [
+        {
+          "source": "au",
+          "clause": "9"
+        }
+      ],
+      "evidence": [
+        "油污模型",
+        "接触时长",
+        "机械作用"
+      ],
+      "remedy": "说明污垢、温度和擦洗条件"
+    },
+    {
+      "id": "C001",
+      "name": "注册备案路径",
+      "categories": [
+        "C"
+      ],
+      "unit": "sku",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        []
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "注册备案状态与当前阶段及产品一致"
+        ]
+      ],
+      "action": "BLOCK",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "cos",
+          "clause": "16及17"
+        }
+      ],
+      "evidence": [
+        "注册证或备案记录",
+        "产品版本"
+      ],
+      "remedy": "按普通或特殊、国产或进口核对相应节点"
+    },
+    {
+      "id": "C002",
+      "name": "特殊功效越界",
+      "categories": [
+        "C"
+      ],
+      "unit": "claim",
+      "topic": "special",
+      "hints": [
+        "防脱发",
+        "防脱",
+        "染发",
+        "烫发",
+        "祛斑美白",
+        "防晒",
+        "新功效"
+      ],
+      "when": [
+        [
+          "确属第十六条特殊功效"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "特殊注册有效且覆盖本项功效"
+        ]
+      ],
+      "action": "BLOCK",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "cos",
+          "clause": "16及17"
+        }
+      ],
+      "evidence": [
+        "注册证及核准功效"
+      ],
+      "remedy": "对防脱发、染发、烫发、祛斑美白、防晒、新功效逐项匹配，不能用其他特证替代"
+    },
+    {
+      "id": "C003",
+      "name": "促进生发",
+      "categories": [
+        "C"
+      ],
+      "unit": "claim",
+      "topic": "growth",
+      "hints": [
+        "生发",
+        "再生毛囊"
+      ],
+      "when": [
+        [
+          "宣称促进生发或调节激素"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [],
+      "action": "BLOCK",
+      "basis": "screen",
+      "references": [
+        {
+          "source": "hair2",
+          "clause": "生发与防脱辨析"
+        },
+        {
+          "source": "cos",
+          "clause": "3"
+        }
+      ],
+      "evidence": [
+        "功效机制",
+        "原文"
+      ],
+      "remedy": "去掉促进生发或调节激素的产品作用，防脱注册不覆盖生发"
+    },
+    {
+      "id": "C004",
+      "name": "化妆品医疗暗示",
+      "categories": [
+        "C"
+      ],
+      "unit": "claim",
+      "topic": "medical",
+      "hints": [
+        "消炎",
+        "治疗头皮炎",
+        "修复病变"
+      ],
+      "when": [
+        []
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "已排除医疗作用暗示"
+        ]
+      ],
+      "action": "BLOCK",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "cos",
+          "clause": "37及43"
+        }
+      ],
+      "evidence": [
+        "标签及广告画面"
+      ],
+      "remedy": "删除直接或暗示医疗作用的图文"
+    },
+    {
+      "id": "C005",
+      "name": "功效科学依据",
+      "categories": [
+        "C"
+      ],
+      "unit": "claim",
+      "topic": "efficacy",
+      "hints": [
+        "清洁",
+        "保湿",
+        "控油",
+        "修护"
+      ],
+      "when": [
+        []
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "科学依据覆盖当前功效"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "cos",
+          "clause": "22"
+        },
+        {
+          "source": "eval",
+          "clause": "5"
+        }
+      ],
+      "evidence": [
+        "对应配方及功效资料"
+      ],
+      "remedy": "逐条核对科学依据，摘要豁免不免真实性"
+    },
+    {
+      "id": "C006",
+      "name": "功效摘要公开",
+      "categories": [
+        "C"
+      ],
+      "unit": "claim",
+      "topic": "efficacy",
+      "hints": [
+        "清洁",
+        "芳香",
+        "去角质"
+      ],
+      "when": [
+        [
+          "!属于新功效"
+        ]
+      ],
+      "exempt_if": [
+        [
+          "本项仅为感官可直接识别的功效"
+        ],
+        [
+          "本项仅靠简单物理作用",
+          "标签明确仅具有物理作用"
+        ]
+      ],
+      "satisfied_if": [
+        [
+          "已公开与宣称匹配的摘要"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "cos",
+          "clause": "22"
+        },
+        {
+          "source": "eval",
+          "clause": "4、7、12"
+        }
+      ],
+      "evidence": [
+        "公开摘要或例外证明"
+      ],
+      "remedy": "核对公开摘要及声称范围；新功效另核第十二条"
+    },
+    {
+      "id": "C007",
+      "name": "仅保湿或护发的评价路径",
+      "categories": [
+        "C"
+      ],
+      "unit": "claim",
+      "topic": "basic_care",
+      "hints": [
+        "保湿",
+        "护发"
+      ],
+      "when": [
+        [
+          "整品仅具有保湿或护发功效"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "有适用文献评价"
+        ],
+        [
+          "有适用研究数据评价"
+        ],
+        [
+          "有适用功效试验"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "eval",
+          "clause": "8"
+        }
+      ],
+      "evidence": [
+        "文献适用分析",
+        "研究数据或评价试验"
+      ],
+      "remedy": "可按相适应的文献、研究数据或试验证明"
+    },
+    {
+      "id": "C008",
+      "name": "试验评价类功效",
+      "categories": [
+        "C"
+      ],
+      "unit": "claim",
+      "topic": "trial",
+      "hints": [
+        "抗皱",
+        "紧致",
+        "舒缓",
+        "控油",
+        "去角质",
+        "防断发",
+        "去屑",
+        "温和",
+        "无刺激"
+      ],
+      "when": [
+        []
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "有适用功效试验"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "eval",
+          "clause": "9"
+        }
+      ],
+      "evidence": [
+        "试验设计",
+        "终点和结论"
+      ],
+      "remedy": "核对功效评价试验，不以营销文献代替；防断发单独路由"
+    },
+    {
+      "id": "C009",
+      "name": "量化功效评价",
+      "categories": [
+        "C"
+      ],
+      "unit": "claim",
+      "topic": "quantified",
+      "hints": [
+        "72h",
+        "持妆时长",
+        "用户认可"
+      ],
+      "when": [
+        [
+          "量化的是化妆品功效"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "有对应量化指标的功效评价试验"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "eval",
+          "clause": "9"
+        }
+      ],
+      "evidence": [
+        "时点",
+        "样本",
+        "评价试验"
+      ],
+      "remedy": "核对功效保持时间或统计数据的评价试验"
+    },
+    {
+      "id": "C010",
+      "name": "人体功效评价",
+      "categories": [
+        "C"
+      ],
+      "unit": "claim",
+      "topic": "human_trial",
+      "hints": [
+        "祛斑美白",
+        "防晒",
+        "防脱发",
+        "祛痘",
+        "滋养",
+        "修护"
+      ],
+      "when": [
+        []
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "人体功效评价符合对应要求"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "eval",
+          "clause": "10"
+        }
+      ],
+      "evidence": [
+        "人体评价试验",
+        "适用方法及机构"
+      ],
+      "remedy": "核对人体功效评价，不以体外数据替代"
+    },
+    {
+      "id": "C011",
+      "name": "敏感皮肤或无泪配方",
+      "categories": [
+        "C"
+      ],
+      "unit": "claim",
+      "topic": "sensitive",
+      "hints": [
+        "敏感肌适用",
+        "无泪配方"
+      ],
+      "when": [
+        []
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "对应人体功效试验合格"
+        ],
+        [
+          "对应消费者使用测试合格"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "eval",
+          "clause": "11"
+        }
+      ],
+      "evidence": [
+        "人体功效评价或消费者使用测试"
+      ],
+      "remedy": "核对特定人群或对应终点"
+    },
+    {
+      "id": "C012",
+      "name": "新功效评价路径",
+      "categories": [
+        "C"
+      ],
+      "unit": "claim",
+      "topic": "new_effect",
+      "hints": [
+        "新功效"
+      ],
+      "when": [
+        []
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "新功效专项审查已通过"
+        ]
+      ],
+      "action": "REVIEW",
+      "basis": "screen",
+      "references": [
+        {
+          "source": "eval",
+          "clause": "12"
+        },
+        {
+          "source": "cos",
+          "clause": "16及17"
+        }
+      ],
+      "evidence": [
+        "注册资料",
+        "评价方案及物理作用说明"
+      ],
+      "remedy": "专项确认评价方法与摘要例外；不豁免注册"
+    },
+    {
+      "id": "C013",
+      "name": "成分宣传",
+      "categories": [
+        "C"
+      ],
+      "unit": "claim",
+      "topic": "composition",
+      "hints": [
+        "无硅油",
+        "零添加",
+        "纯植物"
+      ],
+      "when": [
+        []
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "配方支持且未将原料结果直接外推"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "screen",
+      "references": [
+        {
+          "source": "cos",
+          "clause": "37及43"
+        }
+      ],
+      "evidence": [
+        "配方",
+        "原料组成",
+        "宣称对象"
+      ],
+      "remedy": "区分添加原料与成品效果，界定零添加对象"
+    },
+    {
+      "id": "C014",
+      "name": "儿童适用判定",
+      "categories": [
+        "C"
+      ],
+      "unit": "sku",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        []
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "儿童管理属性与全部适用人群一致"
+        ]
+      ],
+      "action": "REVIEW",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "kid",
+          "clause": "3"
+        }
+      ],
+      "evidence": [
+        "适用年龄",
+        "包装图案和广告"
+      ],
+      "remedy": "适用至12岁含本数或全家、全人群等暗示时按儿童管理"
+    },
+    {
+      "id": "C015",
+      "name": "儿童标志",
+      "categories": [
+        "C"
+      ],
+      "unit": "label",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        [
+          "属于儿童产品"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "展示面有规范儿童化妆品标志"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "kid",
+          "clause": "6"
+        }
+      ],
+      "evidence": [
+        "包装展示面"
+      ],
+      "remedy": "展示面核对规定标志，不作质量背书"
+    },
+    {
+      "id": "C016",
+      "name": "非儿童产品误标",
+      "categories": [
+        "C"
+      ],
+      "unit": "label",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        [
+          "!属于儿童产品"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "未使用儿童化妆品标志"
+        ]
+      ],
+      "action": "BLOCK",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "kid",
+          "clause": "6"
+        }
+      ],
+      "evidence": [
+        "完整包装"
+      ],
+      "remedy": "移除非儿童化妆品上的儿童标志"
+    },
+    {
+      "id": "C017",
+      "name": "儿童监护警示",
+      "categories": [
+        "C"
+      ],
+      "unit": "label",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        [
+          "属于儿童产品"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "引导语及成人监护警示完整"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "kid",
+          "clause": "6"
+        }
+      ],
+      "evidence": [
+        "包装可视面"
+      ],
+      "remedy": "核对可视面的注意或警告引导语及成人监护提示"
+    },
+    {
+      "id": "C018",
+      "name": "儿童食品化标签",
+      "categories": [
+        "C"
+      ],
+      "unit": "label",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        [
+          "属于儿童产品"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "无食品化禁用文字及图案"
+        ]
+      ],
+      "action": "BLOCK",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "kid",
+          "clause": "13"
+        }
+      ],
+      "evidence": [
+        "标签文字及图案"
+      ],
+      "remedy": "移除食品级、可食用等用语或食品相关图案"
+    },
+    {
+      "id": "C019",
+      "name": "小规格可视面简化",
+      "categories": [
+        "C"
+      ],
+      "unit": "label",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        [
+          "适用不大于15g或15mL小规格规则"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "中文品名主体名称净含量期限及适用特证号在可视面",
+          "其余必标项在标签或随附说明书"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "label",
+          "clause": "标签办法17"
+        }
+      ],
+      "evidence": [
+        "规格",
+        "可视面",
+        "说明书"
+      ],
+      "remedy": "不大于15g或15mL时核实核心信息仍在可视面，其他信息可列于随附说明书"
+    },
+    {
+      "id": "C020",
+      "name": "内外包装核对",
+      "categories": [
+        "C"
+      ],
+      "unit": "label",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        [
+          "具有包装盒"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "内包装符合适用规格规则"
+        ]
+      ],
+      "action": "REVIEW",
+      "basis": "screen",
+      "references": [
+        {
+          "source": "label",
+          "clause": "标签办法7、14、17"
+        }
+      ],
+      "evidence": [
+        "外盒及容器稿"
+      ],
+      "remedy": "有盒时核对直接接触容器的品名和期限，按小规格特别规定核验"
+    },
+    {
+      "id": "C021",
+      "name": "中文成分排序",
+      "categories": [
+        "C"
+      ],
+      "unit": "label",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        []
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "成分名称和引导语正确",
+          "超过阈值的成分降序正确"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "micro",
+          "clause": "标签办法12"
+        }
+      ],
+      "evidence": [
+        "配方质量分数",
+        "全成分表"
+      ],
+      "remedy": "全成分以“成分”引导，核对标准中文名称，质量分数超过0.1%的按含量降序列出。"
+    },
+    {
+      "id": "C022",
+      "name": "其他微量成分",
+      "categories": [
+        "C"
+      ],
+      "unit": "label",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        [
+          "存在质量分数不超过0.1%的成分"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "微量组引导语及分组正确"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "micro",
+          "clause": "标签办法12"
+        }
+      ],
+      "evidence": [
+        "配方质量分数",
+        "微量分组"
+      ],
+      "remedy": "不超过0.1%（含）的全部成分另用其他微量成分引导，组内可不降序"
+    },
+    {
+      "id": "C023",
+      "name": "进口中文标签一致性",
+      "categories": [
+        "C"
+      ],
+      "unit": "label",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        [
+          "进口且加贴中文标签"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "加贴中文与原标签一致"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "cos",
+          "clause": "35"
+        }
+      ],
+      "evidence": [
+        "原标签及加贴稿"
+      ],
+      "remedy": "逐项比对加贴中文与原标签"
+    },
+    {
+      "id": "T001",
+      "name": "牙膏备案",
+      "categories": [
+        "T"
+      ],
+      "unit": "sku",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        []
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "备案状态匹配对应阶段"
+        ]
+      ],
+      "action": "BLOCK",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "tooth",
+          "clause": "5及10"
+        }
+      ],
+      "evidence": [
+        "备案平台记录和产品身份"
+      ],
+      "remedy": "核对国产上市前、进口进口前的备案节点"
+    },
+    {
+      "id": "T002",
+      "name": "牙膏标签医疗暗示",
+      "categories": [
+        "T"
+      ],
+      "unit": "claim",
+      "topic": "medical",
+      "hints": [
+        "治疗牙周炎",
+        "根治出血",
+        "消炎"
+      ],
+      "when": [
+        [
+          "属于牙膏标签内容"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "已排除医疗作用暗示"
+        ]
+      ],
+      "action": "BLOCK",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "tooth",
+          "clause": "19"
+        }
+      ],
+      "evidence": [
+        "标签中的主语与作用"
+      ],
+      "remedy": "删除治疗牙病或暗示医疗作用的文字画面"
+    },
+    {
+      "id": "T003",
+      "name": "牙膏功效科学依据",
+      "categories": [
+        "T"
+      ],
+      "unit": "claim",
+      "topic": "efficacy",
+      "hints": [
+        "清洁",
+        "防龋",
+        "抗敏",
+        "美白"
+      ],
+      "when": [
+        []
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "科学依据覆盖当前功效"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "tooth",
+          "clause": "13及14"
+        }
+      ],
+      "evidence": [
+        "功效依据及产品备案"
+      ],
+      "remedy": "核对科学基础、适用范围和备案一致性"
+    },
+    {
+      "id": "T004",
+      "name": "牙膏评价义务",
+      "categories": [
+        "T"
+      ],
+      "unit": "claim",
+      "topic": "efficacy",
+      "hints": [
+        "清洁",
+        "防龋",
+        "抗敏"
+      ],
+      "when": [
+        []
+      ],
+      "exempt_if": [
+        [
+          "整品仅宣称清洁"
+        ],
+        [
+          "本项为防龋",
+          "通过添加氟化物防龋",
+          "含氟量达到适用检验项目要求"
+        ]
+      ],
+      "satisfied_if": [
+        [
+          "评价资料符合适用要求"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "tt",
+          "clause": "备案资料规定29(4)"
+        }
+      ],
+      "evidence": [
+        "功效评价或适用豁免材料"
+      ],
+      "remedy": "核对评价资料，区分免评价与免人体评价"
+    },
+    {
+      "id": "T005",
+      "name": "牙膏摘要核对",
+      "categories": [
+        "T"
+      ],
+      "unit": "claim",
+      "topic": "efficacy",
+      "hints": [
+        "牙膏功效"
+      ],
+      "when": [
+        []
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "已公开与宣称匹配的摘要"
+        ],
+        [
+          "已独立确认无需公开且有依据"
+        ]
+      ],
+      "action": "REVIEW",
+      "basis": "screen",
+      "references": [
+        {
+          "source": "tooth",
+          "clause": "13"
+        },
+        {
+          "source": "tt",
+          "clause": "备案资料规定29(4)"
+        }
+      ],
+      "evidence": [
+        "平台摘要或另行核定的公开例外"
+      ],
+      "remedy": "不要把免做人体试验等同于免公开，核对备案平台和适用口径"
+    },
+    {
+      "id": "T006",
+      "name": "防龋人体评价",
+      "categories": [
+        "T"
+      ],
+      "unit": "claim",
+      "topic": "caries",
+      "hints": [
+        "防龋",
+        "防蛀"
+      ],
+      "when": [
+        []
+      ],
+      "exempt_if": [
+        [
+          "通过添加氟化物防龋",
+          "含氟量达到适用检验项目要求"
+        ],
+        [
+          "同备案人",
+          "相同已验证功效原料",
+          "浓度不低于已备案产品",
+          "申报相同功效"
+        ]
+      ],
+      "satisfied_if": [
+        [
+          "对应人体评价有效"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "tt",
+          "clause": "备案资料规定29(4)"
+        }
+      ],
+      "evidence": [
+        "人体评价",
+        "含氟检验或桥接资料"
+      ],
+      "remedy": "核实防龋评价或含氟及同备案人例外，不豁免其他功效"
+    },
+    {
+      "id": "T007",
+      "name": "其他重点口腔功效人体评价",
+      "categories": [
+        "T"
+      ],
+      "unit": "claim",
+      "topic": "oral_human",
+      "hints": [
+        "抑牙菌斑",
+        "抗牙本质敏感",
+        "减轻牙龈问题"
+      ],
+      "when": [
+        []
+      ],
+      "exempt_if": [
+        [
+          "同备案人",
+          "相同已验证功效原料",
+          "浓度不低于已备案产品",
+          "申报相同功效"
+        ]
+      ],
+      "satisfied_if": [
+        [
+          "对应人体评价有效"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "tt",
+          "clause": "备案资料规定29(4)"
+        }
+      ],
+      "evidence": [
+        "人体评价",
+        "已备案产品及浓度对比"
+      ],
+      "remedy": "逐项核验人体评价或同备案人适用资料"
+    },
+    {
+      "id": "T008",
+      "name": "其他非清洁功效",
+      "categories": [
+        "T"
+      ],
+      "unit": "claim",
+      "topic": "oral_other",
+      "hints": [
+        "去渍美白",
+        "减轻口臭",
+        "抗牙石"
+      ],
+      "when": [
+        []
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "其他功效分类及评价路径已确认"
+        ]
+      ],
+      "action": "REVIEW",
+      "basis": "screen",
+      "references": [
+        {
+          "source": "tt",
+          "clause": "备案资料规定29(4)"
+        },
+        {
+          "source": "tooth",
+          "clause": "13"
+        }
+      ],
+      "evidence": [
+        "备案功效及评价资料"
+      ],
+      "remedy": "核对功效归类及人体或其他适当评价，不套尚未生效目录"
+    },
+    {
+      "id": "T009",
+      "name": "儿童牙膏识别",
+      "categories": [
+        "T"
+      ],
+      "unit": "sku",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        []
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "儿童管理属性与全部适用人群一致"
+        ]
+      ],
+      "action": "REVIEW",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "tt",
+          "clause": "备案资料规定32"
+        }
+      ],
+      "evidence": [
+        "年龄和宣传材料"
+      ],
+      "remedy": "核对12岁及以下、全家、全人群和隐含儿童定位"
+    },
+    {
+      "id": "T010",
+      "name": "儿童牙膏功效限制",
+      "categories": [
+        "T"
+      ],
+      "unit": "claim",
+      "topic": "efficacy",
+      "hints": [
+        "儿童美白",
+        "儿童抗敏"
+      ],
+      "when": [
+        [
+          "属于儿童产品"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "本项为清洁"
+        ],
+        [
+          "本项为防龋"
+        ]
+      ],
+      "action": "BLOCK",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "tt",
+          "clause": "备案资料规定32"
+        }
+      ],
+      "evidence": [
+        "适龄定位",
+        "全部宣称"
+      ],
+      "remedy": "仅保留清洁、防龋范围且有依据的功效"
+    },
+    {
+      "id": "T011",
+      "name": "儿童牙膏标志",
+      "categories": [
+        "T"
+      ],
+      "unit": "label",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        [
+          "属于儿童产品"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "儿童牙膏标志正确"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "tooth",
+          "clause": "20"
+        },
+        {
+          "source": "tt",
+          "clause": "问题6及2023年第124号公告"
+        }
+      ],
+      "evidence": [
+        "包装展示面"
+      ],
+      "remedy": "展示面核对儿童牙膏标志"
+    },
+    {
+      "id": "T012",
+      "name": "儿童牙膏警示",
+      "categories": [
+        "T"
+      ],
+      "unit": "label",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        [
+          "属于儿童产品"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "儿童牙膏警示引导语及内容完整"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "tt",
+          "clause": "备案资料规定32"
+        }
+      ],
+      "evidence": [
+        "包装可视面"
+      ],
+      "remedy": "核对注意或警告引导语及成人监护、不能食用、谨防吞咽等警示"
+    },
+    {
+      "id": "T013",
+      "name": "含氟儿童牙膏单次用量",
+      "categories": [
+        "T"
+      ],
+      "unit": "label",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        [
+          "属于儿童产品",
+          "添加氟化物"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "已标单次使用限量"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "tt",
+          "clause": "备案资料规定32"
+        }
+      ],
+      "evidence": [
+        "含氟配方",
+        "标签用量"
+      ],
+      "remedy": "核对单次使用限量"
+    },
+    {
+      "id": "T014",
+      "name": "牙膏属性名",
+      "categories": [
+        "T"
+      ],
+      "unit": "label",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        []
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "属性名为牙膏"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "tooth",
+          "clause": "18"
+        }
+      ],
+      "evidence": [
+        "产品名称"
+      ],
+      "remedy": "属性名用牙膏表述"
+    },
+    {
+      "id": "C024",
+      "name": "中文产品名称",
+      "categories": [
+        "C"
+      ],
+      "unit": "label",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        []
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "中文产品名称已在允许位置正确标示"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "cos",
+          "clause": "36"
+        },
+        {
+          "source": "label",
+          "clause": "标签办法7及17"
+        }
+      ],
+      "evidence": [
+        "完整标签",
+        "适用说明书及产品档案"
+      ],
+      "remedy": "核对并补正中文产品名称，复查标注位置与备案或注册资料。"
+    },
+    {
+      "id": "C025",
+      "name": "特殊化妆品注册证编号",
+      "categories": [
+        "C"
+      ],
+      "unit": "label",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        [
+          "特殊化妆品"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "特殊化妆品注册证编号已在允许位置正确标示"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "cos",
+          "clause": "36"
+        },
+        {
+          "source": "label",
+          "clause": "标签办法7及17"
+        }
+      ],
+      "evidence": [
+        "完整标签",
+        "适用说明书及产品档案"
+      ],
+      "remedy": "核对并补正特殊化妆品注册证编号，复查标注位置与备案或注册资料。"
+    },
+    {
+      "id": "C026",
+      "name": "注册人或备案人名称地址",
+      "categories": [
+        "C"
+      ],
+      "unit": "label",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        []
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "注册人或备案人名称地址已在允许位置正确标示"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "cos",
+          "clause": "36"
+        },
+        {
+          "source": "label",
+          "clause": "标签办法7及17"
+        }
+      ],
+      "evidence": [
+        "完整标签",
+        "适用说明书及产品档案"
+      ],
+      "remedy": "核对并补正注册人或备案人名称地址，复查标注位置与备案或注册资料。"
+    },
+    {
+      "id": "C027",
+      "name": "受托生产企业名称地址",
+      "categories": [
+        "C"
+      ],
+      "unit": "label",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        [
+          "委托生产"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "受托生产企业名称地址已在允许位置正确标示"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "cos",
+          "clause": "36"
+        },
+        {
+          "source": "label",
+          "clause": "标签办法7及17"
+        }
+      ],
+      "evidence": [
+        "完整标签",
+        "适用说明书及产品档案"
+      ],
+      "remedy": "核对并补正受托生产企业名称地址，复查标注位置与备案或注册资料。"
+    },
+    {
+      "id": "C028",
+      "name": "化妆品生产许可证编号",
+      "categories": [
+        "C"
+      ],
+      "unit": "label",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        [
+          "境内生产"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "化妆品生产许可证编号已在允许位置正确标示"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "cos",
+          "clause": "36"
+        },
+        {
+          "source": "label",
+          "clause": "标签办法7及17"
+        }
+      ],
+      "evidence": [
+        "完整标签",
+        "适用说明书及产品档案"
+      ],
+      "remedy": "核对并补正化妆品生产许可证编号，复查标注位置与备案或注册资料。"
+    },
+    {
+      "id": "C029",
+      "name": "产品执行标准编号",
+      "categories": [
+        "C"
+      ],
+      "unit": "label",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        []
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "产品执行标准编号已在允许位置正确标示"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "cos",
+          "clause": "36"
+        },
+        {
+          "source": "label",
+          "clause": "标签办法7及17"
+        }
+      ],
+      "evidence": [
+        "完整标签",
+        "适用说明书及产品档案"
+      ],
+      "remedy": "核对并补正产品执行标准编号，复查标注位置与备案或注册资料。"
+    },
+    {
+      "id": "C030",
+      "name": "全成分",
+      "categories": [
+        "C"
+      ],
+      "unit": "label",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        []
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "全成分已在允许位置正确标示"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "cos",
+          "clause": "36"
+        },
+        {
+          "source": "label",
+          "clause": "标签办法7及17"
+        }
+      ],
+      "evidence": [
+        "完整标签",
+        "适用说明书及产品档案"
+      ],
+      "remedy": "核对并补正全成分，复查标注位置与备案或注册资料。"
+    },
+    {
+      "id": "C031",
+      "name": "净含量",
+      "categories": [
+        "C"
+      ],
+      "unit": "label",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        []
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "净含量已在允许位置正确标示"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "cos",
+          "clause": "36"
+        },
+        {
+          "source": "label",
+          "clause": "标签办法7及17"
+        }
+      ],
+      "evidence": [
+        "完整标签",
+        "适用说明书及产品档案"
+      ],
+      "remedy": "核对并补正净含量，复查标注位置与备案或注册资料。"
+    },
+    {
+      "id": "C032",
+      "name": "使用期限",
+      "categories": [
+        "C"
+      ],
+      "unit": "label",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        []
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "使用期限已在允许位置正确标示"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "cos",
+          "clause": "36"
+        },
+        {
+          "source": "label",
+          "clause": "标签办法7及17"
+        }
+      ],
+      "evidence": [
+        "完整标签",
+        "适用说明书及产品档案"
+      ],
+      "remedy": "核对并补正使用期限，复查标注位置与备案或注册资料。"
+    },
+    {
+      "id": "C033",
+      "name": "使用方法",
+      "categories": [
+        "C"
+      ],
+      "unit": "label",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        [
+          "需要标注使用方法"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "使用方法已在允许位置正确标示"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "cos",
+          "clause": "36"
+        },
+        {
+          "source": "label",
+          "clause": "标签办法7及17"
+        }
+      ],
+      "evidence": [
+        "完整标签",
+        "适用说明书及产品档案"
+      ],
+      "remedy": "核对并补正使用方法，复查标注位置与备案或注册资料。"
+    },
+    {
+      "id": "C034",
+      "name": "安全警示",
+      "categories": [
+        "C"
+      ],
+      "unit": "label",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        [
+          "需要安全警示"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "安全警示已在允许位置正确标示"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "cos",
+          "clause": "36"
+        },
+        {
+          "source": "label",
+          "clause": "标签办法7及17"
+        }
+      ],
+      "evidence": [
+        "完整标签",
+        "适用说明书及产品档案"
+      ],
+      "remedy": "核对并补正安全警示，复查标注位置与备案或注册资料。"
+    },
+    {
+      "id": "T015",
+      "name": "牙膏产品名称",
+      "categories": [
+        "T"
+      ],
+      "unit": "label",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        []
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "牙膏产品名称已在允许位置正确标示"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "tooth",
+          "clause": "17"
+        }
+      ],
+      "evidence": [
+        "完整标签",
+        "适用说明书及产品档案"
+      ],
+      "remedy": "核对并补正牙膏产品名称，复查标注位置与备案或注册资料。"
+    },
+    {
+      "id": "T016",
+      "name": "备案人名称地址",
+      "categories": [
+        "T"
+      ],
+      "unit": "label",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        []
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "备案人名称地址已在允许位置正确标示"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "tooth",
+          "clause": "17"
+        }
+      ],
+      "evidence": [
+        "完整标签",
+        "适用说明书及产品档案"
+      ],
+      "remedy": "核对并补正备案人名称地址，复查标注位置与备案或注册资料。"
+    },
+    {
+      "id": "T017",
+      "name": "受托生产企业名称地址",
+      "categories": [
+        "T"
+      ],
+      "unit": "label",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        [
+          "委托生产"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "受托生产企业名称地址已在允许位置正确标示"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "tooth",
+          "clause": "17"
+        }
+      ],
+      "evidence": [
+        "完整标签",
+        "适用说明书及产品档案"
+      ],
+      "remedy": "核对并补正受托生产企业名称地址，复查标注位置与备案或注册资料。"
+    },
+    {
+      "id": "T018",
+      "name": "境内责任人名称地址",
+      "categories": [
+        "T"
+      ],
+      "unit": "label",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        [
+          "境外备案人"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "境内责任人名称地址已在允许位置正确标示"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "tooth",
+          "clause": "17"
+        }
+      ],
+      "evidence": [
+        "完整标签",
+        "适用说明书及产品档案"
+      ],
+      "remedy": "核对并补正境内责任人名称地址，复查标注位置与备案或注册资料。"
+    },
+    {
+      "id": "T019",
+      "name": "生产企业名称地址",
+      "categories": [
+        "T"
+      ],
+      "unit": "label",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        []
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "生产企业名称地址已在允许位置正确标示"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "tooth",
+          "clause": "17"
+        }
+      ],
+      "evidence": [
+        "完整标签",
+        "适用说明书及产品档案"
+      ],
+      "remedy": "核对并补正生产企业名称地址，复查标注位置与备案或注册资料。"
+    },
+    {
+      "id": "T020",
+      "name": "生产许可证编号",
+      "categories": [
+        "T"
+      ],
+      "unit": "label",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        [
+          "境内生产"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "生产许可证编号已在允许位置正确标示"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "tooth",
+          "clause": "17"
+        }
+      ],
+      "evidence": [
+        "完整标签",
+        "适用说明书及产品档案"
+      ],
+      "remedy": "核对并补正生产许可证编号，复查标注位置与备案或注册资料。"
+    },
+    {
+      "id": "T021",
+      "name": "产品执行标准编号",
+      "categories": [
+        "T"
+      ],
+      "unit": "label",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        []
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "产品执行标准编号已在允许位置正确标示"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "tooth",
+          "clause": "17"
+        }
+      ],
+      "evidence": [
+        "完整标签",
+        "适用说明书及产品档案"
+      ],
+      "remedy": "核对并补正产品执行标准编号，复查标注位置与备案或注册资料。"
+    },
+    {
+      "id": "T022",
+      "name": "全成分",
+      "categories": [
+        "T"
+      ],
+      "unit": "label",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        []
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "全成分已在允许位置正确标示"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "tooth",
+          "clause": "17"
+        }
+      ],
+      "evidence": [
+        "完整标签",
+        "适用说明书及产品档案"
+      ],
+      "remedy": "核对并补正全成分，复查标注位置与备案或注册资料。"
+    },
+    {
+      "id": "T023",
+      "name": "净含量",
+      "categories": [
+        "T"
+      ],
+      "unit": "label",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        []
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "净含量已在允许位置正确标示"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "tooth",
+          "clause": "17"
+        }
+      ],
+      "evidence": [
+        "完整标签",
+        "适用说明书及产品档案"
+      ],
+      "remedy": "核对并补正净含量，复查标注位置与备案或注册资料。"
+    },
+    {
+      "id": "T024",
+      "name": "使用期限",
+      "categories": [
+        "T"
+      ],
+      "unit": "label",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        []
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "使用期限已在允许位置正确标示"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "tooth",
+          "clause": "17"
+        }
+      ],
+      "evidence": [
+        "完整标签",
+        "适用说明书及产品档案"
+      ],
+      "remedy": "核对并补正使用期限，复查标注位置与备案或注册资料。"
+    },
+    {
+      "id": "T025",
+      "name": "必要安全警示",
+      "categories": [
+        "T"
+      ],
+      "unit": "label",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        [
+          "需要安全警示"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "必要安全警示已在允许位置正确标示"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "tooth",
+          "clause": "17"
+        }
+      ],
+      "evidence": [
+        "完整标签",
+        "适用说明书及产品档案"
+      ],
+      "remedy": "核对并补正必要安全警示，复查标注位置与备案或注册资料。"
+    },
+    {
+      "id": "T026",
+      "name": "销售包装可视面的使用方法",
+      "categories": [
+        "T"
+      ],
+      "unit": "label",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        [
+          "需要特别标明使用方法"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "销售包装可视面的使用方法已在允许位置正确标示"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "tooth",
+          "clause": "17"
+        }
+      ],
+      "evidence": [
+        "完整标签",
+        "适用说明书及产品档案"
+      ],
+      "remedy": "核对并补正销售包装可视面的使用方法，复查标注位置与备案或注册资料。"
+    },
+    {
+      "id": "T027",
+      "name": "注意或警告引导的本产品不适用于儿童提示",
+      "categories": [
+        "T"
+      ],
+      "unit": "label",
+      "topic": "*",
+      "hints": [],
+      "when": [
+        [
+          "添加氟化物",
+          "!属于儿童产品"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "注意或警告引导的本产品不适用于儿童提示已在允许位置正确标示"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "tt",
+          "clause": "备案资料规定27(7)"
+        }
+      ],
+      "evidence": [
+        "完整标签",
+        "适用说明书及产品档案"
+      ],
+      "remedy": "核对并补正注意或警告引导的本产品不适用于儿童提示，复查标注位置与备案或注册资料。"
+    }
+  ],
+  "example": {
+    "category": "C",
+    "unit": "claim",
+    "topics": [
+      "efficacy",
+      "trial",
+      "quantified",
+      "citation"
+    ],
+    "text": "72h 持续控油*",
+    "facts": {
+      "语义和覆盖范围已人工或可靠核实": true,
+      "属于广告": true,
+      "已取得可比证据": true,
+      "宣称与证据不存在实质冲突": false,
+      "同款同条件且覆盖完整宣称": false,
+      "量化的是化妆品功效": true,
+      "有对应量化指标的功效评价试验": false,
+      "已标明出处": false,
+      "属于新功效": false,
+      "本项仅为感官可直接识别的功效": false,
+      "本项仅靠简单物理作用": false
+    },
+    "expected": {
+      "G006": "BLOCK",
+      "G005": "PROOF",
+      "C009": "PROOF"
+    }
+  },
+  "implies": {
+    "C": {
+      "special": [
+        "efficacy"
+      ],
+      "basic_care": [
+        "efficacy"
+      ],
+      "trial": [
+        "efficacy"
+      ],
+      "human_trial": [
+        "efficacy"
+      ],
+      "sensitive": [
+        "efficacy"
+      ],
+      "new_effect": [
+        "efficacy",
+        "special"
+      ]
+    },
+    "T": {
+      "caries": [
+        "efficacy"
+      ],
+      "oral_human": [
+        "efficacy"
+      ],
+      "oral_other": [
+        "efficacy"
+      ]
+    }
+  }
+}

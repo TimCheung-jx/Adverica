@@ -1,0 +1,57 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict')
+;(async()=>{
+ const {serve}=await import('./server.mjs')
+ const calls=[]
+ const server=serve(async(url,init)=>{
+  const data=JSON.parse(init.body);calls.push(data)
+  const content=data.messages.length===1?'OK':JSON.stringify({findings:[{index:1,rules:['C002'],reason:'人工复核',rewrites:['清爽洗护']},{region:[0.61,0.42,0.3,0.42],description:'模拟画面提示',rules:['C004'],reason:'复核图形',rewrites:['核对设计稿']}]})
+  return Response.json({choices:[{message:{content}}]})
+ })
+ const b=await chromium.launch()
+ try{
+ const p=await b.newPage({viewport:{width:1440,height:900}})
+ p.setDefaultTimeout(4500)
+ const errors=[]
+ p.on('pageerror',e=>{console.log(e);errors.push(e)})
+ p.on('dialog',d=>d.accept())
+ p.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,200))})
+ const click=name=>p.getByRole('button',{name,exact:true}).first().click()
+ await p.goto('http://127.0.0.1:'+server.address().port+'/')
+ for(const [type,file] of [['宣传海报','poster.png'],['包装设计稿','pack.pdf'],['电商长图','long.jpg']]){
+ await click(type);await p.setInputFiles('#upload','样例/'+file)
+ if(file==='poster.png')await p.screenshot({path:'input.png'})
+ await click('开始审查')
+ await p.locator('.viewer').waitFor({timeout:200000})
+ console.log(file,await p.evaluate(()=>[run.media.tiles.length,run.items.map(i=>[i.q,i.tile,i.status])]))
+ assert.ok(await p.locator('.bound').count()>=2)
+ await p.locator('.bound').nth(1).click()
+ assert.equal(await p.evaluate(()=>index),1)
+ await click('放大');await click('恢复大小')
+ await click('隐藏标框');assert.equal(await p.locator('.bound').count(),0);await click('显示标框')
+ await click('上一项')
+ if(file==='poster.png')await p.screenshot({path:'review.png',fullPage:true})
+ if(file==='pack.pdf'){
+  assert.ok(await p.evaluate(()=>run.pack))
+  await p.selectOption('.artPanel select','1')
+  assert.equal(await p.evaluate(()=>current().tile),1)
+  await click('导出报告')
+  const dl=p.waitForEvent('download');await click('下载 Word')
+  await (await dl).saveAs('export.docx')
+  await p.evaluate(async()=>{window.print=()=>{};await printReport()})
+  await p.pdf({path:'export.pdf',format:'A4'})
+ }
+ if(file==='long.jpg')assert.ok(await p.evaluate(()=>run.media.tiles.length>1&&run.items.some(i=>i.tile>0)))
+ await click('文案输入')
+ }
+ assert.equal(calls.length,0)
+ await click('大模型供应商')
+ const card=p.locator('#model-3');await card.locator('input').fill('fake-local-key')
+ await card.locator('.probe').click();await card.locator('.activate').click();await click('返回文案审查')
+ await click('宣传海报');await p.setInputFiles('#upload','样例/poster.png');await click('开始审查')
+ await p.locator('.viewer').waitFor({timeout:30000})
+ assert.equal(calls[1].messages[1].content[1].type,'image_url')
+ assert.equal(await p.evaluate(()=>run.items.some(i=>i.visual)),true)
+ assert.deepEqual(errors,[])
+ console.log('PASS')
+ }catch(e){console.log(e);process.exitCode=1}finally{await b.close();server.close()}
+})()

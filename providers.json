@@ -1,0 +1,68 @@
+[
+  {
+    "id": "moon",
+    "name": "Moonshot AI",
+    "url": "https://api.moonshot.cn/v1/chat/completions",
+    "site": "https://platform.moonshot.cn/docs/guide/start-using-kimi-api",
+    "models": [
+      "kimi-k3.1-pro",
+      "kimi-k3.1-pro-highspeed",
+      "kimi-k2.5"
+    ]
+  },
+  {
+    "id": "deep",
+    "name": "DeepSeek",
+    "url": "https://api.deepseek.com/chat/completions",
+    "site": "https://api-docs.deepseek.com/zh-cn/",
+    "models": [
+      "deepseek-flash",
+      "deepseek-v4-pro"
+    ]
+  },
+  {
+    "id": "glm",
+    "name": "智谱 GLM",
+    "url": "https://open.bigmodel.cn/api/paas/v4/chat/completions",
+    "site": "https://docs.bigmodel.cn/cn/guide/start/quick-start",
+    "models": [
+      "glm-5.3-flash",
+      "glm-5.4",
+      "glm-4.7"
+    ]
+  },
+  {
+    "id": "qwen",
+    "name": "通义千问",
+    "url": "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions",
+    "site": "https://help.aliyun.com/zh/model-studio/compatibility-of-openai-with-dashscope",
+    "models": [
+      "qwen3-vl-plus",
+      "qwen3-vl-flash",
+      "qwen-plus",
+      "qwen-flash",
+      "qwen-max"
+    ]
+  },
+  {
+    "id": "mini",
+    "name": "MiniMax",
+    "url": "https://api.minimaxi.com/v1/chat/completions",
+    "site": "https://platform.minimaxi.com/",
+    "models": [
+      "MiniMax-M2.5",
+      "MiniMax-M2.7"
+    ]
+  },
+  {
+    "id": "mimo",
+    "name": "小米 MiMo",
+    "url": "https://api.xiaomimimo.com/v1/chat/completions",
+    "site": "https://platform.xiaomimimo.com/",
+    "models": [
+      "mimo-v2.5-pro",
+      "mimo-v2.5",
+      "mimo-v2-pro"
+    ]
+  }
+]

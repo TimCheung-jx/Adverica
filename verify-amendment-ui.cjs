@@ -1,0 +1,61 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path')
+const {randomUUID}=require('node:crypto'),{once}=require('node:events'),{DatabaseSync}=require('node:sqlite'),{zipSync,strToU8}=require('./fflate.js')
+;(async()=>{
+ const {serve}=await import('./server.mjs')
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'mingjian-stats-'))
+ const browser=await chromium.launch()
+ let server=serve(fetch,root)
+ const errors=[],password='example-stats-test'
+ const click=(p,name)=>p.getByRole('button',{name,exact:true}).first().click()
+ async function page(name){
+  const p=await browser.newPage({viewport:{width:1440,height:900}})
+  p.setDefaultTimeout(6000)
+  p.on('pageerror',e=>{console.log(e);errors.push(e)})
+  p.on('dialog',d=>d.accept())
+  await p.goto('http://127.0.0.1:'+server.address().port+'/')
+  if(name){
+   await p.fill('[name=name]',name);await p.fill('[name=password]',password)
+   await click(p,'登录');await p.waitForFunction(()=>view==='team')
+  }
+  return p
+ }
+ try{
+ const admin=await page()
+ await click(admin,'规则管理')
+ const result=await admin.evaluate(()=>analyze({text:'全国最佳',profile:'F',title:'模拟洗衣液'}))
+ const id=randomUUID(),dir=path.join(root,id)
+ fs.mkdirSync(dir)
+ fs.writeFileSync(path.join(dir,'version.zip'),zipSync({'review.json':strToU8(JSON.stringify({result}))}))
+ fs.writeFileSync(path.join(dir,'index.json'),JSON.stringify({id,brand:'示例',product:'洗衣液',sku:'A01',title:'模拟样本',created:Date.now(),reviewed:true,type:'text'}))
+ await admin.evaluate(async password=>{
+ accessKey=(await teamCall('setup',{name:'管理员',password})).token
+ for(const role of ['法规','法务'])await teamCall('add',{name:role+'员',role,password})
+ },password)
+ const p=await page('法规员')
+ await click(p,'规则管理');await click(p,'法规监测');await click(p,'比对新旧全文')
+ await p.fill('[name=before]','第九条 模拟条文（三）示例旧条件\n第十二条 模拟旧规定')
+ await p.fill('[name=after]','第九条 模拟条文（三）示例新条件\n第四十条 模拟新增规定')
+ await p.check('[name=complete]');await click(p,'生成比对并通知复核')
+ await p.waitForSelector('.articleChange')
+ assert.equal(await p.locator('.articleChange').count(),3)
+ await p.screenshot({path:'../amendments.png'})
+ await p.locator('.planRow summary').last().click()
+ await p.locator('.planRow input[name^=hints]').last().fill('样品新词')
+ await p.fill('#revision [name=note]','模拟审批')
+ await click(p,'法规通过并送法务')
+ await p.waitForFunction(()=>ruleState.changes[0]?.stage==='待法务审批')
+ const q=await page('法务员')
+ await q.evaluate(()=>openRules(1))
+ await click(q,'条款比对')
+ await q.fill('#revision [name=note]','同意模拟修订')
+ await click(q,'法务通过并发布重审')
+ await q.waitForFunction(()=>ruleState.changes[0]?.release)
+ await admin.evaluate(async()=>{identity=(await teamCall('status')).user;await openRules(1)})
+ await click(admin,'条款比对')
+ await click(admin,'重审报告')
+ await admin.waitForSelector('.articlePair section')
+ await admin.screenshot({path:'../rerun.png'})
+ assert.deepEqual(errors,[])
+ console.log('PASS browser approval and batch report')
+ }finally{await browser.close();server.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

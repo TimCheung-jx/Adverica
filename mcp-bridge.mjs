@@ -1,6 +1,6 @@
 // Live Streamable HTTP MCP retrieval bridge for ad review.
-// Zero-dependency JSON-RPC client supporting laws, standards, admin penalty cases, civil cases, and corporate lookups.
-import {randomUUID} from 'node:crypto'
+// Zero-dependency JSON-RPC client with parallel tool calls, session/tool cache, and short query TTL cache.
+import {randomUUID,createHash} from 'node:crypto'
 
 const ENV_TOKENS={
  wk:'WK_TOKEN',
@@ -21,6 +21,15 @@ const TOOL_PATTERNS=[
  {kind:'company',label:'商业调查/知产',re:/company|enterprise|corp|ipr|patent|risk|trademark|企业|工商|知产|专利|风险/i},
  {kind:'law',label:'广告法律法规',re:/law|statute|reg|clause|search|法规|法律|条文|综合|检索/i}
 ]
+
+const SESSION_CACHE=new Map() // key -> { until, tools, headers }
+const QUERY_CACHE=new Map()   // hash -> { until, items }
+const SESSION_TTL=10*60*1000
+const QUERY_TTL=5*60*1000
+
+function cacheKey(url,token){
+ return createHash('sha256').update(url+'\0'+token).digest('hex').slice(0,24)
+}
 
 function validEndpoint(endpoint){
  let u
@@ -44,7 +53,7 @@ function buildArgs(tool,query){
  const qKey=keys.find(k=>/^(query|q|keyword|keywords|text|search|term|content|title|name)$/i.test(k))||keys.find(k=>props[k]?.type==='string')||keys[0]
  args[qKey]=query
  const limitKey=keys.find(k=>/^(limit|top_k|topK|size|pageSize|count|num)$/i.test(k))
- if(limitKey&&props[limitKey]?.type==='integer')args[limitKey]=3
+ if(limitKey&&props[limitKey]?.type==='integer')args[limitKey]=2
  return args
 }
 
@@ -61,21 +70,42 @@ async function readRpcResponse(res,id){
  throw Error('No matching RPC event')
 }
 
+function isEmptyPayload(obj){
+ if(!obj||typeof obj!=='object')return false
+ if(Array.isArray(obj))return obj.length===0
+ for(const k of ['data','items','results','records','list','rows']){
+  if(Object.hasOwn(obj,k)&&Array.isArray(obj[k])&&obj[k].length===0)return true
+ }
+ if(typeof obj.message==='string'&&/未查询到|暂无数据|无相关|未找到|no data|no result/i.test(obj.message)&&(!obj.data||Array.isArray(obj.data)&&!obj.data.length))return true
+ return false
+}
 function extractText(result){
  if(!result)return ''
- const raw=result.structuredContent??result.content?.filter(x=>x.type==='text').map(x=>x.text).join('\n')??''
+ let raw=result.structuredContent??result.content?.filter(x=>x.type==='text').map(x=>x.text).join('\n')??''
+ if(typeof raw==='string'&&/^[\[{]/.test(raw.trim())){
+  try{raw=JSON.parse(raw)}catch{}
+ }
+ if(raw&&typeof raw==='object'&&isEmptyPayload(raw))return ''
  const text=typeof raw==='string'?raw:JSON.stringify(raw)
- return text.replace(/\s+/g,' ').trim().slice(0,1200)
+ if(/未查询到相关数据|暂无相关数据|"data":\[\]/.test(text)&&text.length<200)return ''
+ return text.replace(/\s+/g,' ').trim().slice(0,450)
 }
 
-export async function queryMcpServer(server,queries,request=fetch,signal){
- const url=validEndpoint(server.endpoint)
- if(!url)return {ok:false,server:server.name||'MCP',error:'无效的 MCP 服务地址',items:[]}
+function resolveToken(server){
  const envName=(server.credentialRef&&/^[A-Z][A-Z0-9_]{1,62}$/.test(server.credentialRef)?server.credentialRef:ENV_TOKENS[server.id])||''
- const token=server.token||(envName?process.env[envName]:'')||''
+ return server.token||(envName?process.env[envName]:'')||''
+}
+
+async function connectSession(server,request,signal,forceRefresh=false){
+ const url=validEndpoint(server.endpoint)
+ if(!url)throw Error('无效的 MCP 服务地址')
+ const token=resolveToken(server)
+ const key=cacheKey(url,token)
+ const hit=!forceRefresh&&SESSION_CACHE.get(key)
+ if(hit&&hit.until>Date.now())return {url,token,key,headers:{...hit.headers},tools:hit.tools,cached:true}
  const headers={'Content-Type':'application/json',Accept:'application/json, text/event-stream'}
  if(token)headers.Authorization='Bearer '+token
- const timeout=()=>signal?AbortSignal.any([signal,AbortSignal.timeout(12000)]):AbortSignal.timeout(12000)
+ const timeout=()=>signal?AbortSignal.any([signal,AbortSignal.timeout(5000)]):AbortSignal.timeout(5000)
  async function rpc(method,params,notify=false){
   const id=notify?undefined:randomUUID()
   const res=await request(url,{method:'POST',redirect:'error',signal:timeout(),headers:{...headers},body:JSON.stringify({jsonrpc:'2.0',id,method,params})})
@@ -87,30 +117,58 @@ export async function queryMcpServer(server,queries,request=fetch,signal){
   if(msg.error||msg.result?.isError)throw Error(msg.error?.message||'MCP tool error')
   return msg.result
  }
+ const init=await rpc('initialize',{protocolVersion:'2025-06-18',capabilities:{},clientInfo:{name:'adverica',version:'0.2.0'}})
+ if(init?.protocolVersion)headers['MCP-Protocol-Version']=init.protocolVersion
+ await rpc('notifications/initialized',{},true)
+ const listed=await rpc('tools/list',{})
+ const tools=(listed?.tools||[]).filter(t=>t?.name&&t.annotations?.destructiveHint!==true)
+ SESSION_CACHE.set(key,{until:Date.now()+SESSION_TTL,headers:{...headers},tools})
+ return {url,token,key,headers,tools,cached:false}
+}
+
+export async function testMcpServer(server,request=fetch,signal){
+ const started=Date.now()
  try{
-  const init=await rpc('initialize',{protocolVersion:'2025-06-18',capabilities:{},clientInfo:{name:'adverica',version:'0.2.0'}})
-  if(init?.protocolVersion)headers['MCP-Protocol-Version']=init.protocolVersion
-  await rpc('notifications/initialized',{},true)
-  const listed=await rpc('tools/list',{})
-  const safeTools=(listed?.tools||[]).filter(t=>t?.name&&t.annotations?.destructiveHint!==true)
-  const items=[]
+  const session=await connectSession(server,request,signal,true)
+  return {ok:true,server:server.name||server.id,tools:session.tools.length,toolNames:session.tools.slice(0,8).map(t=>t.name),ms:Date.now()-started}
+ }catch(e){
+  return {ok:false,server:server.name||server.id,error:e.message||'MCP 连接失败',ms:Date.now()-started}
+ }
+}
+
+export async function queryMcpServer(server,queries,request=fetch,signal){
+ try{
+  const session=await connectSession(server,request,signal,false)
+  const qHash=cacheKey(session.key,JSON.stringify(queries))
+  const cached=QUERY_CACHE.get(qHash)
+  if(cached&&cached.until>Date.now())return {ok:true,server:server.name||server.id,items:cached.items,cached:true}
+
+  const chosen=[]
   const usedKinds=new Set()
-  for(const tool of safeTools){
-   if(items.length>=4)break
+  for(const tool of session.tools){
+   if(chosen.length>=4)break
    const cls=classifyTool(tool)
    if(!cls||usedKinds.has(cls.kind))continue
    const query=queries[cls.kind]||queries.law
    if(!query)continue
-   try{
-    const res=await rpc('tools/call',{name:tool.name,arguments:buildArgs(tool,query)})
-    const excerpt=extractText(res)
-    if(excerpt&&(!token||!excerpt.includes(token))){
-     usedKinds.add(cls.kind)
-     items.push({server:server.name||server.id,group:server.group||'法律数据库',tool:tool.name,kind:cls.kind,label:cls.label,query,excerpt})
-    }
-   }catch{}
+   usedKinds.add(cls.kind)
+   chosen.push({tool,cls,query})
   }
-  return {ok:true,server:server.name||server.id,items}
+
+  const timeout=()=>signal?AbortSignal.any([signal,AbortSignal.timeout(5000)]):AbortSignal.timeout(5000)
+  const settled=await Promise.allSettled(chosen.map(async({tool,cls,query})=>{
+   const id=randomUUID()
+   const res=await request(session.url,{method:'POST',redirect:'error',signal:timeout(),headers:{...session.headers},body:JSON.stringify({jsonrpc:'2.0',id,method:'tools/call',params:{name:tool.name,arguments:buildArgs(tool,query)}})})
+   if(!res.ok)throw Error('HTTP '+res.status)
+   const msg=await readRpcResponse(res,id)
+   if(msg.error||msg.result?.isError)throw Error(msg.error?.message||'MCP tool error')
+   const excerpt=extractText(msg.result)
+   if(!excerpt||(session.token&&excerpt.includes(session.token)))return null
+   return {server:server.name||server.id,group:server.group||'法律数据库',tool:tool.name,kind:cls.kind,label:cls.label,query,excerpt}
+  }))
+  const items=settled.filter(r=>r.status==='fulfilled'&&r.value).map(r=>r.value)
+  if(items.length)QUERY_CACHE.set(qHash,{until:Date.now()+QUERY_TTL,items})
+  return {ok:true,server:server.name||server.id,items,cached:false}
  }catch(e){
   return {ok:false,server:server.name||server.id,error:e.message||'MCP 调用失败',items:[]}
  }
@@ -119,7 +177,6 @@ export async function queryMcpServer(server,queries,request=fetch,signal){
 export async function retrieveMcpContext(task,rules,mcpServers,request=fetch,signal){
  const list=[]
  if(Array.isArray(mcpServers))for(const s of mcpServers)if(s?.endpoint)list.push(s)
- // Auto-include host-configured env-token law MCPs even if user didn't duplicate them in the UI draft
  const seenUrls=new Set(list.map(s=>String(s.endpoint||'').replace(/\/+$/,'')))
  const hostDefaults=[
   {id:'wk',name:'威科先行',group:'法律数据库',endpoint:'https://mcp.wkinfo.com.cn/mcp-servers/integrated/',credentialRef:'WK_TOKEN'},
@@ -129,15 +186,15 @@ export async function retrieveMcpContext(task,rules,mcpServers,request=fetch,sig
   if(process.env[d.credentialRef]&&!seenUrls.has(d.endpoint.replace(/\/+$/,'')))list.push(d)
  }
  if(!list.length)return {items:[],errors:[],queried:0}
- const ruleNames=rules.slice(0,5).map(r=>r.name).join(' ')
- const cat=task.categoryName||task.profile||'日化产品'
- const snippets=task.segments.slice(0,4).map(s=>s.q).join(' ').slice(0,80)
+ const cat=(task.categoryName||task.profile||'化妆品').replace(/[（(].*?[）)]/g,'')
+ const topics=new Set(rules.filter(r=>task.segments.some(s=>(s.candidates||[]).includes(r.id))).map(r=>r.topic))
+ const lawTopic=topics.has('medical')?'医疗用语':topics.has('patent')?'专利':topics.has('absolute')?'绝对化用语':topics.has('special')?'功效宣称':'虚假宣传'
  const queries={
-  law:`${cat} 广告合规 ${ruleNames}`.slice(0,120),
-  standard:`${cat} 国家标准 行业标准 标签要求`.slice(0,120),
-  penalty:`${cat} 广告 行政处罚 案例 ${snippets}`.slice(0,120),
-  case:`${cat} 广告 虚假宣传 民商事 裁判案例`.slice(0,120),
-  company:`${task.product||cat} 企业信息 专利 备案`.slice(0,120)
+  law:`${cat} ${lawTopic}`,
+  standard:cat,
+  penalty:`${cat} 广告处罚`,
+  case:`广告 ${lawTopic}`,
+  company:(task.product||cat).slice(0,40)
  }
  const results=await Promise.all(list.slice(0,6).map(s=>queryMcpServer(s,queries,request,signal)))
  return {

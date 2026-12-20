@@ -38,20 +38,22 @@ function mcpPage(){
  <div class="row"><b>明鉴 Adverica</b>${I('chevron-right')} 数据源管理</div>
  <div class="seg">${filters.map(g=>btn(g,`mcpGroup='${g}';draw()`,mcpGroup===g?'on':'')).join('')}</div>
  <div class="row" style="justify-content:end">${btn('返回工作台',run?"go('review')":"go('input')",'outline')}<input id="mcpImport" type="file" accept=".json,application/json" hidden onchange="importMcp(this.files[0]);this.value=''">${btn('导入配置',"$('#mcpImport').click()",'outline')}${btn(I('download')+' 导出配置','exportMcp()','primary')}</div></div><hr>
- <div class="bar"><div><h1>MCP 接口</h1><small>配置草稿　·　${connections.size} 项已配置　·　草稿不联网</small></div>${btn(I('plus')+' 添加自定义服务','configureMcp(-1)','outline')}</div>
+ <div class="bar"><div><h1>外部集成（MCP）</h1><small>已连接 ${[...connections.values()].filter(c=>c.connected).length} / ${connections.size} 项　·　大模型审查时自动调用已接入服务检索法规、标准与案例</small></div>${btn(I('plus')+' 添加自定义服务','configureMcp(-1)','outline')}</div>
  <div class="providers">${suppliers.map((s,i)=>mcpGroup==='全部'||s.group===mcpGroup?providerCard(s,i):'').join('')}</div>
- <div class="row mcpInfo">${I('lock-keyhole')}<div><b>仅检查草稿配置</b><p>不验证账号、不调用供应商，也不发送审查文案。配置仅在本页保留，刷新前可导出。请勿输入真实密钥。</p></div></div>`
+ <div class="row mcpInfo">${I('lock-keyhole')}<div><b>实时连接与密钥安全说明</b><p>填入服务地址与 API Key 后会自动握手测试连接；API Key 仅保存在当前页面内存中，导出 JSON 时会自动剔除密钥。也可留空改用主机环境变量。</p></div></div>`
 }
 function providerCard(s,i){
  const c=connections.get(s.id)
  const known=s.services.length>0
- const text=c?(c.auth==='OAuth'?'OAuth · 等待授权':'环境变量 · '+c.credentialRef):known?'设置授权方式或凭证引用':'填写待接入的服务地址'
+ const text=c?(c.token?'已填入 API Key · 自动连接':c.auth==='OAuth'?'OAuth · 等待授权':'环境变量 · '+c.credentialRef):known?'设置授权方式或填入 API Key':'填写服务地址与 API Key'
+ const st=c?.connected?'已连接 · '+(c.toolCount||0)+' 个工具':c?.connectError?'连接失败':c?'待测试':'未配置'
+ const cls=c?.connected?'r3':c?.connectError?'r0':c?'r2':'r4'
  return `<article class="panel provider stack"><div class="bar"><div class="row"><h2>${esc(s.name)}</h2><span class="dbTag">${s.group}</span></div><div class="row">
  ${s.docs?`<a href="${s.docs}" target="_blank" rel="noopener noreferrer">去官网 ${I('arrow-up-right')}</a>`:''}
  ${icon('sliders-horizontal',`configureMcp(${i})`,s.name+' 设置')}</div></div>
  <p>${esc(s.info)}</p>
- <div class="row access">${btn(I('key-round')+'<span class="clip">'+esc(text)+'</span>',`configureMcp(${i})`,'grow outline',s.name+' 配置')}${icon('rotate-cw',`lintMcp(${i})`,s.name+' 检查配置','outline')}</div>
- <div class="bar"><span class="muted">${c?esc(c.service)+' · '+c.auth:known?'Streamable HTTP':'暂无已核实的服务地址'}</span><span id="state-${i}" role="status" class="pill ${c?'r2':'r4'}">${c?'已配置 · 未连接':'未配置'}</span></div>${hosted&&i<2?btn('法规监测配置','openRules(1,null,'+i+')','outline'):''}</article>`
+ <div class="row access">${btn(I('key-round')+'<span class="clip">'+esc(text)+'</span>',`configureMcp(${i})`,'grow outline',s.name+' 配置')}${icon('rotate-cw',`lintMcp(${i})`,s.name+' 测试连接','outline')}</div>
+ <div class="bar"><span class="muted">${c?esc(c.service)+' · '+c.auth:known?'Streamable HTTP':'点击配置填入服务地址'}</span><span id="state-${i}" role="status" class="pill ${cls}">${st}</span></div>${hosted&&i<2?btn('法规监测配置','openRules(1,null,'+i+')','outline'):''}</article>`
 }
 function configureMcp(i){
  const s=suppliers[i],c=connections.get(s?.id),manual=!s?.services.length
@@ -61,8 +63,8 @@ function configureMcp(i){
  ${manual?'<p>请向供应商确认远程 MCP 地址和鉴权方式。仅支持 Streamable HTTP 草稿。</p>':`<label>服务范围<select id="dbService">${s.services.map(([name,url],j)=>`<option value="${j}" ${url===c?.endpoint?'selected':''}>${name}</option>`).join('')}</select></label>`}
  <label>服务地址<input id="dbUrl" type="url" maxlength="400" required ${manual?'':'readonly'} value="${esc(c?.endpoint)}" placeholder="https://…/mcp"></label>
  <label>鉴权方式<select id="dbAuth"></select></label>
- <label id="dbRefLabel">凭证环境变量名<input id="dbRef" maxlength="64" spellcheck="false" value="${esc(c?.credentialRef||s?.ref||'MCP_API_KEY')}"></label>
- <label id="dbTokenLabel">当前会话临时 Token（选填，仅内存保存，不写入导出文件）<input id="dbToken" type="password" maxlength="512" autocomplete="new-password" spellcheck="false" value="${esc(c?.token||'')}" placeholder="留空则尝试读取主机环境变量"></label>
+ <label id="dbRefLabel">环境变量名（可选）<input id="dbRef" maxlength="64" spellcheck="false" value="${esc(c?.credentialRef||s?.ref||'MCP_API_KEY')}"></label>
+ <label id="dbTokenLabel">MCP API Key / Token（仅内存保存，保存后自动连接）<input id="dbToken" type="password" maxlength="512" autocomplete="new-password" spellcheck="false" value="${esc(c?.token||'')}" placeholder="填入真实 API Key / Token 即可自动连接"></label>
  <label class="inlineCheck"><input id="dbAuto" type="checkbox" ${c?.activeForReview!==false?'checked':''}> 大模型审查时自动通过此 MCP 检索法规、标准与案例</label>
  <p id="authInfo"></p><p id="dbError" role="alert" style="color:#be123c"></p>
  <div class="bar"><div>${c||s?.custom?btn(s.custom?'删除服务':'清除配置',`removeMcp(${i})`,'outline'):''}</div>
@@ -72,7 +74,7 @@ function configureMcp(i){
   const oauth=auth.value==='OAuth'
   $('#dbRefLabel').hidden=oauth
   $('#dbRef').disabled=oauth
-  $('#authInfo').textContent=oauth?'仅记录授权方式。接入后须在供应商页面完成授权。':'只填写环境变量名，如 PKULAW_TOKEN。不要填写真实密钥、账号或带凭证的地址。'
+  $('#authInfo').textContent=oauth?'仅记录授权方式。接入后须在供应商页面完成授权。':'直接在上方「MCP API Key / Token」填入真实密钥即可自动连接使用（仅存内存，导出文件自动剔除）。也可留空改用上方环境变量名。'
  }
  function resetService(){
   let methods=['Bearer Token','API Key','OAuth']
@@ -102,7 +104,10 @@ function configureMcp(i){
   }
   connections.set(id,cfg)
   if(mcpGroup!=='全部')mcpGroup=group
-  modal.close();draw();toast('配置已保留在本页，尚未联网')
+  modal.close();draw()
+  const idx=suppliers.findIndex(x=>x.id===id)
+  if(hosted&&idx>=0)lintMcp(idx)
+  else toast('配置已保存')
  }
 }
 function invalidMcp(c){
@@ -121,17 +126,33 @@ function removeMcp(i){
  if(s.custom)suppliers.splice(i,1)
  modal.close();draw()
 }
-function lintMcp(i){
- const c=connections.get(suppliers[i].id),problem=invalidMcp(c)
+async function lintMcp(i){
+ const s=suppliers[i],c=connections.get(s.id),problem=invalidMcp(c)
  const status=$('#state-'+i)
- status.className='pill '+(problem?'r1':'r3')
- status.textContent=problem?'待配置':'格式通过 · 未连接'
- toast(problem||'配置格式有效，未发起连接或验证凭证')
+ if(problem){if(status){status.className='pill r1';status.textContent='待配置'}return toast(problem)}
+ if(!hosted){if(status){status.className='pill r3';status.textContent='格式通过 · 离线'}return toast('格式有效；离线模式无法发起连接')}
+ if(status){status.className='pill r2';status.textContent='正在连接…'}
+ try{
+  const res=await fetch('/api/mcp-test',{method:'POST',headers:{...teamHeaders(),'Content-Type':'application/json','X-Mingjian':'1'},body:JSON.stringify({server:{id:s.id,name:s.name,group:s.group,endpoint:c.endpoint,credentialRef:c.credentialRef,token:c.token||''}})})
+  const data=await res.json()
+  c.connected=data.ok===true
+  c.toolCount=data.tools||0
+  c.connectError=data.ok?'':(data.error||'连接失败')
+  if(status){
+   status.className='pill '+(data.ok?'r3':'r0')
+   status.textContent=data.ok?'已连接 · '+c.toolCount+' 个工具':'连接失败'
+  }
+  toast(data.ok?'已连接 '+s.name+'（'+c.toolCount+' 个工具，'+data.ms+'ms）':(s.name+' 连接失败：'+c.connectError))
+ }catch(e){
+  c.connected=false;c.connectError=e.message
+  if(status){status.className='pill r0';status.textContent='连接失败'}
+  toast('无法访问主机 MCP 测试接口')
+ }
 }
 function exportMcp(){
  if(!connections.size)return toast('请先配置至少一个数据源')
  const providers=suppliers.filter(s=>connections.has(s.id)).map(s=>{
-  const {token,activeForReview,...safe}=connections.get(s.id)
+  const {token,activeForReview,connected,toolCount,connectError,...safe}=connections.get(s.id)
   return {id:s.id,name:s.name,category:s.group,enabled:false,...safe}
  })
  const config={schema:'mingjian.mcp-draft.v1',providers}

@@ -192,6 +192,7 @@ function reportLines(info=project){
    add('• ［'+r.server+' · '+r.label+'］'+r.excerpt)
   }
  }
+ add('本报告由AI生成，AI可能会出错，仅供参考。')
  return lines
 }
 

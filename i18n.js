@@ -150,6 +150,8 @@ const EN_DICT={
  '高频风险宣称':'Top Risk Claims',
  '分组表现':'Breakdown',
  '外部集成（MCP）':'Integrations (MCP)',
+ '实时连接与密钥安全说明':'Live Connection & Key Security',
+ '填入服务地址与 API Key 后会自动握手测试连接；API Key 仅保存在当前页面内存中，导出 JSON 时会自动剔除密钥。也可留空改用主机环境变量。':'Saving an endpoint and API Key automatically connects via MCP handshake. Keys stay strictly in memory and are stripped from exported JSON. Host env vars are also supported.',
  'MCP 接口':'MCP Draft',
  '语言':'Language',
  '正在生成报告':'Generating Report',

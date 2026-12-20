@@ -79,7 +79,7 @@ try{
   await delay(100)
  }
  const final=await state()
- assert.equal(final.release,'0.1.0-r2')
+ assert.equal(final.release,'0.2.0-r2')
  assert.deepEqual(final.batch.rows.map(r=>r.project).sort(),[original,added].sort())
  assert.deepEqual((await api('法务','state',{},()=>false)).changes[0].batch.rows,[])
  await assert.rejects(api('市场','results',{project:original},()=>false))

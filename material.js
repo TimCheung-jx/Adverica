@@ -1,7 +1,7 @@
 const formats={poster:'宣传海报',pack:'包装设计稿',long:'电商长图'}
 let materialType='text',materialFile=null,pageIndex=0,magnify=1,showBoxes=true
 function materialTabs(){
- return '<div class="seg materialTabs">'+Object.entries({text:'广告文案',...formats}).map(([key,label])=>btn(label,`materialType='${key}';draw()`,materialType===key?'on':'')).join('')+'</div>'
+ return '<div class="seg materialTabs">'+Object.entries({text:'广告文案',...formats}).map(([key,label])=>btn(I(({text:"file-text",poster:"scan-text",pack:"layers",long:"clipboard-list"})[key])+" "+label,`materialType='${key}';draw()`,materialType===key?'on':'')).join('')+'</div>'
 }
 function fileInput(){
  return `<article class="panel stack"><div class="bar"><h2 class="row">${I('scan-text')} ${formats[materialType]}</h2>${materialFile?btn('移除文件','materialFile=null;draw()','outline'):''}</div>

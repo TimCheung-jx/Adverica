@@ -64,5 +64,60 @@
       "mimo-v2.5",
       "mimo-v2-pro"
     ]
+  },
+  {
+    "id": "openai",
+    "name": "OpenAI GPT",
+    "url": "https://api.openai.com/v1/chat/completions",
+    "site": "https://platform.openai.com/docs/overview",
+    "models": [
+      "gpt-4.1",
+      "gpt-4.1-mini",
+      "gpt-4o",
+      "o4-mini"
+    ]
+  },
+  {
+    "id": "anthropic",
+    "name": "Anthropic Claude",
+    "protocol": "anthropic",
+    "url": "https://api.anthropic.com/v1/messages",
+    "site": "https://docs.anthropic.com/",
+    "models": [
+      "claude-sonnet-4-5",
+      "claude-opus-4-1",
+      "claude-3-7-sonnet-latest"
+    ]
+  },
+  {
+    "id": "gemini",
+    "name": "Google Gemini",
+    "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+    "site": "https://ai.google.dev/gemini-api/docs/openai",
+    "models": [
+      "gemini-2.5-pro",
+      "gemini-2.5-flash"
+    ]
+  },
+  {
+    "id": "xai",
+    "name": "xAI Grok",
+    "url": "https://api.x.ai/v1/chat/completions",
+    "site": "https://docs.x.ai/",
+    "models": [
+      "grok-3",
+      "grok-3-mini",
+      "grok-2-vision-1212"
+    ]
+  },
+  {
+    "id": "custom",
+    "name": "自定义端点",
+    "custom": true,
+    "url": "",
+    "site": "",
+    "models": [
+      "gpt-4o-mini"
+    ]
   }
 ]

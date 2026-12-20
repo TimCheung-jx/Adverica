@@ -71,11 +71,11 @@ function extractProof(doc){
  const type=/专利证书|专利权人|授权公告号/.test(full)?'patent':/检测报告|检验报告|测试报告|评价报告|检测项目|检测结果/.test(full)?'lab':/备案|注册证|化妆品注册|注册编号/.test(full)?'reg':/专利号/.test(full)?'patent':readings.some(r=>r.numbers.length)?'lab':'other'
  return {...doc,fields,readings,rows,full,type:doc.override||type}
 }
-function proofRequirements(it){
+function proofRequirements(it,proofs=run?.proofs,items=run?.items){
  const t=normalize(it.q),topics=it.topics||[],keys=[]
  if(it.visual)return []
  if(/专利/.test(t)||topics.includes('patent')||idMatch(t))keys.push('patent')
- if(topics.some(x=>['special','disinfection','new_effect','growth','food_wash','registration'].includes(x))||filingNumber(t)||(/^(C|T)/.test(it.category)&&filingEffects(t).length&&run.proofs?.docs.some(d=>d.type==='reg'&&(!d.claims||d.claims.includes(run.items.indexOf(it)))&&fieldValues(d,'范围').length)))keys.push('reg')
+ if(topics.some(x=>['special','disinfection','new_effect','growth','food_wash','registration'].includes(x))||filingNumber(t)||(/^(C|T)/.test(it.category)&&filingEffects(t).length&&proofs?.docs.some(d=>d.type==='reg'&&(!d.claims||d.claims.includes(items?.indexOf(it)))&&fieldValues(d,'范围').length)))keys.push('reg')
  if(topics.some(x=>['quantified','citation','ranking','trial','human_trial','sensitive','microbe','caries','oral_human','oral_other','mite','wash_power','dose','fragrance','grease','surface','rinse','fabric','environment','baby','basic_care'].includes(x))||measurements(t).length)keys.push('lab')
  if(!keys.length&&topics.some(x=>['efficacy','composition','safety','edible','endorsement'].includes(x)))keys.push('other')
  return keys

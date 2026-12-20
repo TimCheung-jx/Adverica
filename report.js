@@ -1,54 +1,171 @@
+const REPORT_CASES=[
+ {match:['G012','C004','D004','T002'],title:'化妆品/日化使用医疗用语及宣称治疗效果案',detail:'参考市场监管总局通报及地方（如杭州拱墅区）查处案例：当事人在直播或详情页宣称普通护肤/日化产品对“红、肿、痒、刺痛、痘痘、过敏”等具有治疗效果，违反《广告法》第十七条，被依法责令停止发布并处以罚款。'},
+ {match:['C002','C003'],title:'普通化妆品违规宣称特殊功效（防脱/祛斑/美白）案',detail:'参考多地市场监管局查处案例：普通化妆品未取得特殊化妆品注册证而宣称“防脱发、祛斑、美白”等功效，且无法提供相应功效评价依据，违反《广告法》及《化妆品监督管理条例》，被责令停止违法行为并处以 2 万至 20 万元不等罚款。'},
+ {match:['C035'],title:'宣称“药妆/医学护肤/干细胞/外泌体”等禁限用概念案',detail:'参考多地药监及市场监管通报案例：在宣传中使用“药妆、医学护肤品、干细胞、外泌体、细胞级再生”等禁限用或医疗化概念，被认定为明示/暗示医疗作用或虚假宣传并予以处罚。'},
+ {match:['G019'],title:'日化口腔产品低俗营销违背公序良俗案',detail:'参考市场监管总局公布的典型案例（含“舒客”品牌牙贴违法广告案等）：广告视频中使用低俗、庸俗用语，违反《广告法》第九条第（七）项“违背社会良好风尚”，被依法查处。'},
+ {match:['W001','W002','D002'],title:'消毒/清洁产品夸大抗病毒或超范围宣称案',detail:'参考辽宁沈阳等市场监管局查处虚假消毒液广告案：宣称“对冠状病毒杀灭有效”等与商品实际性能、用途不符的内容，违反《广告法》第二十八条，被责令停止发布并处罚款。'},
+ {match:['G015','G022'],title:'虚假“种草”测评与夸大效果宣传案',detail:'参考上海等市场监管部门查处美妆虚假种草案例：通过“红人亲测”、虚构使用效果或隐瞒商业推广意图误导消费者，违反《广告法》及《反不正当竞争法》第八条并被依法查处。'},
+ {match:['G005','G006','G007','G008'],title:'引证数据未标明出处或缺乏可比证据支撑案',detail:'参考市场监管日常执法典型情形：广告中使用“98%用户认可”“实测”“销量领先”“持续时长”等数据或排名，但未注明真实出处、统计范围，或无法提供同款同条件检测报告支撑，易被认定违反《广告法》第十一条或第二十八条。'},
+ {match:['G009','G010'],title:'专利宣称未标明专利号及专利种类案',detail:'参考市场监管执法典型情形：宣称“国家专利/专利配方”但未同时标明专利号与专利种类，或以申请中/失效专利冒充已授权专利，违反《广告法》第十二条，面临责令停止发布及罚款风险。'},
+ {match:['H004','H003'],title:'洗涤/日化产品宣称“食品级/可食用”误导宣传案',detail:'参考市场监管合规提示及执法口径：我国现行法规标准中不存在“食品级”洗涤剂或化妆品，宣称“食品级、可入口、可食用”易使消费者误解产品属性与安全性，违反《广告法》第四条。'}
+]
+
+function matchedCases(items){
+ const hitIds=new Set(items.flatMap(it=>it.checks.filter(z=>z.id!=='G003'&&z.result!=='SKIP').map(z=>z.id)))
+ return REPORT_CASES.filter(c=>c.match.some(id=>hitIds.has(id)))
+}
+
+function humanStatus(s){
+ return ({BLOCK:'高风险（建议发布前必改）',PROOF:'需补充证明材料',REVIEW:'待人工核验',TIP:'建议优化表述',EXEMPT:'符合豁免情形',SATISFIED:'已满足要求',SKIP:'不适用',CLEAR:'未见明显问题'})[s]||labels[s]||s
+}
+
 function reportLines(info=project){
  const lines=[],add=(text,level=0)=>lines.push({text,level})
  const {input,items}=run
- add(run.media?'明鉴  /  广告与包装审查报告':'明鉴  /  广告文案审查报告',1)
- add(input.title,2)
- if(info.brand)add('品牌　'+info.brand+'　产品　'+info.product+'　SKU　'+info.sku+(info.note?'　版本说明　'+info.note:''))
- if(run.media){
-  add(formats[run.media.type]+' · '+run.media.name+' · '+run.media.tiles.length+' 张预览。坐标以渲染图左上角为原点，长图含切片偏移。')
-  add('OCR 与模型估框可能有误。未检测到的字段须对照整份物料人工核实。改写不改变原图。')
-  if(run.ai?.partial)add('视觉审查不完整　'+run.ai.partial)
-  for(const [i,t] of run.media.tiles.entries())if(!t.lines.length)add(tileLabel(t,i)+' 无 OCR 文字，需人工核对。')
- }
- add(profiles[input.profile][0]+'　·　中国大陆　·　'+run.time+'　·　Playbook v'+(run.ruleVersion||initialRules.version)+'（'+(run.ruleDate||initialRules.as_of)+'）')
- add('原稿匹配 '+items.length+' 个片段，其中高危 '+items.filter(i=>i.status==='BLOCK').length+' 项，已处理 '+items.filter(i=>i.decision).length+' 项。产品与包装清单另列。')
- add(run.ai?'审查模型　'+run.ai.label+(run.ai.error?' · 调用失败，仅本地初筛 · '+run.ai.error:' · 返回 '+run.ai.count+' 条语义提示'):'审查方式　本地规则初筛')
- add('仅覆盖识别出的主题。模型意见不构成法律结论，忽略、采纳或未命中均不代表批准发布。')
- add('一　审查原稿',2)
- if(run.media)run.media.tiles.forEach((t,i)=>{add(tileLabel(t,i));add(t.lines.map(l=>l.text).join('\n')||'未识别到文字')})
- else add(input.text)
+ const high=items.filter(i=>i.status==='BLOCK').length
+ const proofCnt=items.filter(i=>i.status==='PROOF').length
+ const reviewCnt=items.filter(i=>i.status==='REVIEW'||i.status==='TIP').length
+ const docs=run.proofs?.docs||[]
  const sources=new Set()
- function result(r){
-  const refs=r.references.map(({source,clause})=>{sources.add(source);return book.sources[source].title+' · '+clause})
-  add(r.id+'　'+labels[r.result]+'　'+r.name+'（'+bases[r.basis]+'）')
-  add('依据　'+refs.join(' / '))
-  if(pending(r))add('核验　'+r.evidence.join('、')+'。'+r.remedy)
+
+ add(run.media?'明鉴 Adverica · 广告与包装合规审查意见书':'明鉴 Adverica · 广告文案合规审查意见书',1)
+ add('产品名称：'+input.title+(info.brand?'　｜　品牌：'+info.brand:'')+(info.sku?'　｜　SKU：'+info.sku:''))
+ add('产品类别：'+profiles[input.profile][0]+'（中国大陆）　｜　审查时间：'+run.time+'　｜　规则版本：v'+(run.ruleVersion||book.version)+'（'+(run.ruleDate||book.as_of)+'）')
+ add('审查结论摘要：本次共识别 '+items.length+' 处需关注宣称，其中高风险 '+high+' 处、需补证 '+proofCnt+' 处、待人工核验/优化 '+reviewCnt+' 处。'+(run.ai?'已启用辅助模型：'+run.ai.label+(run.ai.error?'（调用未完成，仅基于本地规则初筛）':'（语义辅助复核已完成）')+'。':'审查方式：本地规则初筛。'))
+ add('重要声明：本意见书系上市前合规初筛辅助文件，不构成正式法律意见。所有未命中项、已忽略项或模型意见，均须在发布前由企业法务及业务负责人最终审定。')
+
+ // 一、广告内容
+ add('一、广告内容',2)
+ if(info.note)add('版本说明：'+info.note)
+ if(run.media){
+  add('物料类型：'+formats[run.media.type]+'　｜　文件名：'+run.media.name+'（共 '+run.media.tiles.length+' 张渲染预览图）')
+  if(run.ai?.partial)add('识别提示：视觉模型未完成全部切片复核（'+run.ai.partial+'），请对照原图人工核查。')
+  run.media.tiles.forEach((t,i)=>{
+   add(tileLabel(t,i)+'识别内容：'+(t.lines.map(l=>l.text).join('；')||'未识别到文字，请人工核对原图。'))
+  })
+ }else{
+  add('待审广告原文：')
+  add(input.text)
  }
- add('二　宣称核验',2);if(run.contextCheck!==false)add('G003 · '+(run.contextCheck||'请人工检查否定语境、片段边界与未命中的隐含宣称。'))
- if(!items.length)add('未识别到配置内的宣称，请复核隐含语义与原文。')
- for(const [i,it] of items.entries()){
-  add(pad(i+1)+'　'+it.q+'　｜　'+labels[it.status]+' · '+(it.decision||'未处理'),2)
-  if(run.media)add(locationText(it))
-  if(!it.visual)add('原稿第 '+input.text.slice(0,it.start).split('\n').length+' 行，字符位置 '+(it.start+1)+'–'+(it.start+it.q.length))
-  if(it.ai)add('模型提示　'+it.ai.rules.join(' / ')+'　'+it.ai.reason)
-  if(it.hours!=null)add('同条件时长对照　宣称 '+hours(it)+' 小时，报告支持 '+it.hours+' 小时（人工录入）')
-  for(const r of it.checks.filter(z=>z.id!=='G003'))result(r)
-  const facts=fields(it.checks).filter(k=>it.facts[k]!=null).map(k=>k+'＝'+(it.facts[k]?'是':'否'))
-  if(facts.length)add('判断输入（含自动推断）　'+facts.join('，'))
-  if(it.note)add('复核意见　'+it.note)
-  add((it.replacement!==null?'已采纳':'改写候选')+'　'+((it.replacement??it.proposed??suggestion(it))||'删除该片段'))
+ if(docs.length){
+  add('已关联证明材料：共 '+docs.length+' 份（'+docs.map(d=>d.name+'［'+(docTypes[d.type]||'其他')+'］').join('、')+'）。')
+ }else{
+  add('已关联证明材料：暂未上传检测报告、备案凭证或专利证书。')
  }
- add('三　产品与包装',2)
- if(!run.pack)add('未纳入包装核验，不能据此判断包装完整性。')
- if(run.media&&run.pack){add('包装 OCR 线索（须核对原图）',2);for(const row of fieldEvidence())add(row)}
- for(const z of checks())result(z)
- addProofReport(add)
- add('五　改写稿（仅应用已采纳内容，须另行审查）',2);add(revised(run)||'全文删除')
- for(const it of items)if(it.visual&&it.replacement!==null)add('画面整改　'+locationText(it)+'　'+(it.replacement||'删除该元素'))
- add('六　来源索引',2)
- for(const k of sources){add(book.sources[k].title);add(book.sources[k].url)}
+
+ // 二、法律风险
+ add('二、法律风险',2)
+ if(!items.length){
+  add('本次初筛未发现明显命中风险规则的宣称内容。鉴于规则无法覆盖全部隐含语义、画面暗示及特定语境，发布前仍须人工复核全文完整性。')
+ }else{
+  add('经审查，待审内容存在以下合规风险事项（按原文顺序排列）：')
+  for(const [i,it] of items.entries()){
+   const activeChecks=it.checks.filter(z=>z.id!=='G003'&&z.result!=='SKIP')
+   const primary=it.hits[0]||activeChecks[0]
+   add(pad(i+1)+'、「'+it.q+'」——'+humanStatus(it.status)+(it.decision?'（人工状态：'+it.decision+'）':''),2)
+   if(run.media)add('所在位置：'+locationText(it))
+   if(primary){
+    add('主要风险：'+primary.name+'。'+primary.remedy)
+   }
+   const otherNames=activeChecks.slice(1).filter(z=>pending(z)).map(z=>z.name)
+   if(otherNames.length){
+    add('同时涉及：'+[...new Set(otherNames)].join('、')+'。')
+   }
+   if(it.hours!=null){
+    add('数据核对：广告宣称 '+hours(it)+' 小时，人工录入报告支持最长 '+it.hours+' 小时。'+(it.hours<hours(it)?'宣称时长超出报告支持范围，存在重大不一致风险。':'仍须核对样本、条件及其他指标是否完全可比。'))
+   }
+   if(it.ai?.reason){
+    add('辅助分析提示：'+it.ai.reason)
+   }
+   const ev=[...new Set(activeChecks.filter(pending).flatMap(z=>z.evidence||[]))]
+   if(ev.length)add('建议核验材料：'+ev.join('、')+'。')
+   if(it.note)add('复核意见：'+it.note)
+   for(const z of activeChecks)for(const ref of z.references||[])sources.add(ref.source)
+  }
+ }
+ if(run.pack){
+  const labelPending=checks().filter(pending)
+  add('产品与包装核验风险：'+(!labelPending.length?'当前已勾选字段未见明显缺项，仍请对照实物包装终审。':'尚有以下 '+labelPending.length+' 项产品/包装义务需补充确认：'+labelPending.map(z=>z.name).join('、')+'。'))
+  for(const z of checks())for(const ref of z.references||[])sources.add(ref.source)
+ }else{
+  add('产品与包装核验说明：本次未纳入包装标签核验，不能据此判断包装标识完整性。')
+ }
+ if(run.proofs&&docs.length===0&&items.length){
+  const needProofItems=items.filter(it=>proofRequirements(it).length)
+  if(needProofItems.length){
+   add('资质与证据缺口：共有 '+needProofItems.length+' 处宣称（'+needProofItems.map(it=>'「'+it.q+'」').join('、')+'）尚未关联对应检测报告、注册/备案凭证或专利证书，建议补齐证据后再行发布。')
+  }
+ }
+
+ // 三、处罚案例
+ add('三、处罚案例',2)
+ const cases=matchedCases(items)
+ if(!cases.length){
+  add('未发现与本次问题直接对应的公开典型处罚案例。')
+ }else{
+  add('以下为国家市场监督管理总局及地方市场监管/药监部门公开通报的同类典型执法情形，供风险评估参考（不代表具体个案必然适用相同处罚幅度）：')
+  for(const [idx,c] of cases.entries()){
+   add((idx+1)+'. '+c.title+'：'+c.detail)
+  }
+ }
+
+ // 四、修改建议
+ add('四、修改建议',2)
+ if(!items.length){
+  add('暂无必须修改的文字项，建议发布前完成人工通读复核。')
+ }else{
+  for(const [i,it] of items.entries()){
+   if(it.decision==='已忽略'){
+    add(pad(i+1)+'、「'+it.q+'」：经人工核定已忽略误报，暂不修改。')
+   }else{
+    const target=(it.replacement??it.proposed??suggestion(it))
+    const act=it.replacement!==null?'已采纳修改':'建议修改为'
+    add(pad(i+1)+'、「'+it.q+'」→ '+act+'：'+(target?'「'+target+'」':'删除该表述')+'。')
+   }
+  }
+  add('整改后参考稿（仅应用已采纳的修改，未采纳项保留原文；定稿前仍须再次审查）：')
+  add(revised(run)||'（全文已删除）')
+  for(const it of items)if(it.visual&&it.replacement!==null)add('画面整改建议：'+locationText(it)+'——'+(it.replacement||'建议删除或替换该画面元素'))
+ }
+
+ // 五、规则和法律依据
+ add('五、规则和法律依据',2)
+ const usedRules=[]
+ const seenRule=new Set()
+ for(const it of items){
+  for(const z of it.checks){
+   if(z.id==='G003'||z.result==='SKIP'||seenRule.has(z.id))continue
+   seenRule.add(z.id);usedRules.push(z)
+   for(const ref of z.references||[])sources.add(ref.source)
+  }
+ }
+ for(const z of checks()){
+  if(seenRule.has(z.id)||z.result==='SKIP')continue
+  seenRule.add(z.id);usedRules.push(z)
+  for(const ref of z.references||[])sources.add(ref.source)
+ }
+ if(usedRules.length){
+  add('（一）本次命中的规则及对应条款：')
+  for(const z of usedRules){
+   const refs=(z.references||[]).map(({source,clause})=>{
+    sources.add(source)
+    return '《'+book.sources[source].title+'》第'+String(clause).replace(/^第|条$/g,'')+'条'
+   }).join('、')
+   add('• '+z.id+' '+z.name+'（'+labels[z.result]+'｜'+bases[z.basis]+'）：'+(refs||'内部风控规则'))
+  }
+ }
+ if(run.contextCheck!==false){
+  add('• 语境完整性提示（G003）：'+run.contextCheck)
+ }
+ if(sources.size){
+  add('（二）参考法规与官方来源索引：')
+  for(const k of sources){
+   add('• 《'+book.sources[k].title+'》　'+book.sources[k].url)
+  }
+ }
  return lines
 }
+
 let reportPages=[]
 async function report(){
  if(!run)return toast('完成文案审查后即可导出报告')
@@ -76,7 +193,7 @@ function wordBytes(pages,info){
  const xml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
  const compose=body=>fflate.strToU8(xml+body)
  const paras=reportLines(info).map(({text,level})=>text.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g,'').split(/\r?\n/).map(s=>
- `<w:p><w:pPr>${level?'<w:keepNext/>':''}<w:spacing w:before="${level?200:0}" w:after="100"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Calibri" w:eastAsia="微软雅黑"/>${level?'<w:b/>':''}<w:color w:val="${level?'4236BC':'273349'}"/><w:sz w:val="${[21,36,26][level]}"/></w:rPr><w:t xml:space="preserve">${esc(s)}</w:t></w:r></w:p>`).join('')).join('')
+ `<w:p><w:pPr>${level?'<w:keepNext/>':''}<w:spacing w:before="${level===1?220:level===2?160:0}" w:after="${level?80:60}" w:line="320" w:lineRule="auto"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Calibri" w:eastAsia="微软雅黑"/>${level?'<w:b/>':''}<w:color w:val="${level===1?'1B2436':level===2?'312E81':'273349'}"/><w:sz w:val="${[21,34,24][level]}"/></w:rPr><w:t xml:space="preserve">${esc(s)}</w:t></w:r></w:p>`).join('')).join('')
  const media=wordMedia(pages)
  const bytes=fflate.zipSync({
  ...media.files,
@@ -90,6 +207,6 @@ function downloadWord(){
  const bytes=wordBytes(reportPages)
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}))
- a.download=run.input.title.replace(/[\\/:*?"<>|]/g,'_')+'-审查报告.docx';a.click()
+ a.download=run.input.title.replace(/[\\/:*?"<>|]/g,'_')+'-合规审查意见书.docx';a.click()
  setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }

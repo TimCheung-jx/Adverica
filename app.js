@@ -10,9 +10,10 @@ const units={sku:'产品',label:'包装',claim:'宣称'}
 const bases={direct:'条款要求',screen:'内部初筛',policy:'企业风控'}
 const pad=n=>String(n).padStart(2,'0')
 const sample=profile=>({profile,title:profiles[profile][1],text:profiles[profile][2]})
-let draft=sample('C'),run=null,view='input',index=0,ri=0,summary=false,timer
+let draft=sample('C'),run=null,view='input',index=0,ri=0,summary=false,timer,railCollapsed=window.innerWidth<=1100
 const current=()=>run.items[index]
 const pending=z=>['BLOCK','REVIEW','PROOF','TIP'].includes(z.result)
+function toggleRail(){railCollapsed=!railCollapsed;document.body.classList.toggle('rail-min',railCollapsed);const t=$('.railToggle');if(t){t.innerHTML=I(railCollapsed?'chevron-right':'chevron-left');const lbl=railCollapsed?'展开侧边栏':'收起侧边栏';t.title=lbl;t.setAttribute('aria-label',lbl)}}
 function toast(s){$('#notice').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('#notice').textContent='',2800)}
 function dialog(title,body){
  modal.innerHTML='<div class="bar dialogHead"><h2>'+esc(title)+'</h2>'+icon('x','modal.close()','关闭')+'</div>'+body
@@ -24,29 +25,47 @@ function go(v){
  view=v;draw();window.scrollTo(0,0)
 }
 function draw(){
+ document.body.classList.toggle('rail-min',railCollapsed)
  const field=run?.input??draft
- const nav=(k,v,t)=>icon(k,`go('${v}')`,t,view===v?'on':'')
+ const workbenchActive=['input','review','proof','edit'].includes(view)
+ const item=(ic,label,fn,title,on=false,extra='')=>`<button type="button" class="railItem ${on?'on':''}" onclick="${fn}" title="${esc(title)}" aria-label="${esc(title)}">${ic}<span class="railLabel">${esc(label)}</span>${extra}</button>`
+ const group=(name,items)=>`<div class="railGroup"><div class="railTitle">${name}</div>${items}</div>`
  const steps=[['input','文案输入'],['review','宣称核验'],['proof','证据核验'],['edit','改写稿']]
- main.innerHTML=`<aside class="rail stack"><span class="logo">${I('shield-check')}</span><hr>${hosted?btn(statsIcon,'openStats()',view==='stats'?'on':'','审查数据看板')+icon('folder-open','openProjects()','项目管理',view==='projects'?'on':''):''}${nav('file-pen-line','input','文案输入')}${nav('scan-text','review','宣称核验')}${nav('sparkles','edit','改写稿')}${icon('book-open',hosted?'openRules()':'library()',hosted?'规则管理':'规则库',view==='rules'?'on':'')}${icon('file-check-2','report()','审查报告')}${nav('plug','mcp','MCP 接口')}${nav('bot','models','大模型供应商')}<div class="grow"></div>${icon('circle-help','help()','审查说明')}${icon('trash-2','clearAll()','清空本次审查')}</aside>
- <div class="cGrid stack">${view==='rules'?rulesPage():view==='stats'?statsPage():view==='team'?teamPage():view==='projects'?projectPage():view==='models'?modelPage():view==='mcp'?mcpPage():`<div class="cHead"><div class="row" style="min-width:0"><b>明鉴 Adverica</b>${I('chevron-right')}<span class="clip">${view==='input'?'广告合规工作台':esc(field.title)}</span></div>
+ main.innerHTML=`<aside class="rail stack" aria-label="主导航">
+ <div class="railHead"><span class="railBrand"><span class="logo">${I('shield-check')}</span><span class="railLabel"><b>明鉴</b><small class="railSub">Adverica</small></span></span>${icon(railCollapsed?'chevron-right':'chevron-left','toggleRail()',railCollapsed?'展开侧边栏':'收起侧边栏','railToggle')}</div>
+ ${group('工作台',item(I('scan-text'),'审查工作台',`go(${workbenchActive?`'${view}'`:(run?"'review'":"'input'")})`,'审查工作台',workbenchActive)+(hosted?item(I('folder-open'),'项目档案','openProjects()','项目管理',view==='projects')+item(statsIcon,'审查看板','openStats()','审查数据看板',view==='stats'):''))}
+ ${group('合规资产',item(I('book-open'),hosted?'规则管理':'规则库',hosted?'openRules()':'library()',hosted?'规则管理':'规则库',view==='rules')+item(I('file-check-2'),'导出报告','report()','审查报告'))}
+ ${group('系统设置',item(I('bot'),'大模型配置',"go('models')",'大模型供应商',view==='models')+item(I('plug'),'外部集成',"go('mcp')",'MCP 接口',view==='mcp','<span class="railBadge">草稿</span>'))}
+ <div class="grow"></div>${langToggle()}<hr>
+ <div class="railGroup railFoot">${item(I('circle-help'),'审查说明','help()','审查说明')}${item(I('trash-2'),'清空本次','clearAll()','清空本次审查')}</div></aside>
+ <div class="cGrid stack">${view==='rules'?rulesPage():view==='stats'?statsPage():view==='team'?teamPage():view==='projects'?projectPage():view==='models'?modelPage():view==='mcp'?mcpPage():`<div class="cHead"><div class="row" style="min-width:0"><b class="wordmark">明鉴 Adverica</b>${I('chevron-right')}<span class="clip">${view==='input'?'广告合规工作台':esc(field.title)}</span></div>
  <div class="seg">${steps.map(([v,t])=>btn(t,`go('${v}')`,v===view?'on':'')).join('')}</div>
  <div class="row" style="justify-content:end">${view==='input'?modeButton()+btn(I('plug')+' MCP 接口',"go('mcp')",'outline'):btn(I('list-checks')+' 核验清单','checklist()','outline')}${view==='input'?'':btn(I('download')+' 导出报告','report()','primary')}</div></div><hr>
  ${hosted?projectBar():''}
  ${view==='input'?inputUI():view==='review'?modelNotice()+reviewUI():view==='proof'?proofUI():editUI()}`}
- <div class="bar muted"><span>中国大陆　·　规则库 v${book.version}　·　${book.as_of}</span>${btn('规则初筛，发布前请人工核验 '+I('circle-help'),'help()','muted')}</div></div>`
+ <div class="bar muted"><span>© 2026 Tim Cheung · MIT License</span>${btn('规则初筛，发布前请人工核验 '+I('circle-help'),'help()','muted')}</div></div>`
  if(view==='models')mountModels()
+ for(const el of main.querySelectorAll('.materialTabs button,.cHead .seg button,.flow button'))el.setAttribute('aria-pressed',el.classList.contains('on'))
+ for(const el of main.querySelectorAll('.rail button'))el.dataset.tip=el.title
+ if(view==='input'&&materialFile?.type.startsWith('image/')&&$('.drop')){
+  const img=new Image(),url=URL.createObjectURL(materialFile)
+  img.alt='待审物料预览'
+  img.onload=img.onerror=()=>URL.revokeObjectURL(url)
+  img.src=url;$('.drop .bigIcon').replaceWith(img)
+ }
  if(view==='review'&&run.media)centerBox()
  const selectedTab=$('.tabs .on')
  if(selectedTab)selectedTab.parentNode.scrollLeft=selectedTab.offsetLeft-selectedTab.parentNode.firstElementChild.offsetLeft
  const active=$('.flow .on')
  if(active){const parent=active.parentNode;parent.scrollLeft=active.offsetLeft-parent.offsetLeft-parent.clientWidth/2+active.clientWidth/2}
+ applyI18n()
 }
 function inputUI(){
- return `<div class="bar"><div><h1>广告与包装审查</h1><small>选择物料类型，核对原文、证明材料和包装标识。</small></div>${run?btn('返回上次结果 '+I('arrow-right'),"go('review')",'outline'):''}</div>
- ${materialTabs()}<div class="inputs">
- ${materialType!=='text'?fileInput():`<article class="panel stack"><div class="bar"><h2 class="row"><span class="bigIcon">${I('file-pen-line')}</span>广告原文</h2>${btn('清空文案','emptyText()','muted')}</div>
+ return `<div class="bar wrap intakeHead"><h1>广告与包装审查</h1>${materialTabs()}${run?btn('返回上次结果 '+I('arrow-right'),"go('review')",'outline'):''}</div>
+ <div class="inputs">
+ ${materialType!=='text'?fileInput():`<article class="panel stack"><div class="bar"><h2 class="row"><span class="bigIcon">${I('file-pen-line')}</span>广告原文</h2>${btn(I('trash-2')+' 清空文案','emptyText()','clearCopy')}</div>
  <textarea id="copy" aria-label="广告原文" placeholder="粘贴广告正文及相关角标、数据来源……" maxlength="6000" oninput="draft.text=this.value;counter()">${esc(draft.text)}</textarea>
- <div class="bar"><span class="muted" id="count">${draft.text.length} / 6000</span><span class="muted">⌘ / Ctrl + Enter 开始审查</span></div><hr>
+ <div class="bar"><span class="muted" id="count">${draft.text.length} / 6000</span><span class="muted"><kbd>${navigator.platform.includes('Mac')?'⌘':'Ctrl'}</kbd> + <kbd>Enter</kbd> 开始审查</span></div><hr>
  <div class="samples row"><span class="muted">试用示例</span>${[['F','洗衣液'],['H','洗洁精'],['C','洗发露'],['T','牙膏'],['TK','儿童牙膏']].map(([p,n])=>btn(n,`loadSample('${p}')`,draft.text===profiles[p][2]?'on':'')).join('')}</div></article>`}
  <article class="panel stack"><h2 class="row"><span class="bigIcon">${I('settings-2')}</span>审查设置</h2>
  <label>项目名称<input id="title" maxlength="70" value="${esc(draft.title)}" placeholder="选填，留空时按品类命名" oninput="draft.title=this.value"></label>
@@ -57,7 +76,8 @@ function inputUI(){
 }
 function scopeUI(){
  const rules=book.rules.filter(r=>r.enabled!==false&&r.categories.includes(draft.profile[0]))
- return Object.entries(units).map(([k,v])=>`<div class="bar sub"><span>${v}${k==='claim'?'自动初筛':'人工核验'}</span><b>${rules.filter(r=>r.unit===k).length} 条</b></div>`).join('')
+ return `<div class="bar"><b>适用规则</b><strong>${rules.length} 条</strong></div><div class="scopeCounts">${Object.entries(units).map(([k,v])=>`<div><span>${v}${k==='claim'?'初筛':'核验'}</span><b>${rules.filter(r=>r.unit===k).length}</b></div>`).join('')}</div>`
+
 }
 function counter(){
  if(!$('#count')){$('#scope').innerHTML=scopeUI();return}
@@ -68,12 +88,29 @@ function loadSample(p){
  if(draft.text.trim()&&!Object.values(profiles).some(a=>a[2]===draft.text)&&!confirm('替换当前输入的文案和项目名称？'))return
  draft=sample(p);draw()
 }
-function emptyText(){draft.text='';draft.title='';draw();$('#copy').focus()}
+function emptyText(){
+ const field=$('#copy')
+ if(!field.value)return
+ if(!confirm('清空广告文案？项目名称和产品属性将保留。'))return
+ draft.text=field.value=''
+ counter();field.focus()
+}
 function clearAll(){
  if(!confirm('清空当前输入、审查记录和改写稿？'))return
  resetProject();materialType='text';materialFile=null;reportPages=[];run=null;draft={profile:'C',text:'',title:''};$('#paper').innerHTML='';modal.innerHTML='';go('input')
 }
+let starting=false
 async function start(){
+ if(starting)return
+ const button=$('.inputs .primary')
+ starting=true
+ if(button){button.disabled=true;button.setAttribute('aria-busy','true')}
+ try{await beginReview()}finally{
+  starting=false
+  if(button){button.disabled=false;button.removeAttribute('aria-busy')}
+ }
+}
+async function beginReview(){
  if(materialType!=='text')return startMaterial()
  if(!draft.text.trim()||!/[\p{L}\p{N}]/u.test(draft.text)){toast('请先输入有效的广告文案');$('#copy')?.focus();return}
  if(draft.text.length>6000)return toast('单次文案请控制在 6000 字符以内')
@@ -94,8 +131,10 @@ function highlight(it){
 }
 function reviewUI(){
  const items=run.items, n=items.length,sel=current()
- const title=`<div class="bar"><div><h1>${run.media?formats[run.media.type]:'宣称'}核验</h1><small>${profiles[run.input.profile][0]}　·　${n} 个匹配片段　·　${items.filter(i=>i.status==='BLOCK').length} 项高危　·　${items.filter(i=>i.decision).length} 项已处理</small></div>
- <div class="row"><div class="seg">${btn('审查摘要','summary=true;draw()',summary?'on':'')}${btn('证据对照','summary=false;draw()',!summary?'on':'')}</div>
+ const done=items.filter(it=>it.decision).length
+ const next=items.findIndex((_,j)=>!items[(index+1+j)%n].decision)
+ const title=`<div class="bar wrap"><div><h1>${run.media?formats[run.media.type]:'宣称'}核验</h1><small>${profiles[run.input.profile][0]}　·　${n} 个匹配片段　·　${items.filter(i=>i.status==='BLOCK').length} 项高危　·　已处理 ${done} / ${n}</small></div>
+ <div class="row wrap">${n?(next<0?'<span class="pill r3">已全部处理</span>':btn('下一未处理 '+I('arrow-right'),'pick('+((index+1+next)%n)+')','outline')):''}<div class="seg">${btn('审查摘要','summary=true;draw()',summary?'on':'')}${btn('证据对照','summary=false;draw()',!summary?'on':'')}</div>
  ${n&&!summary?icon('chevron-left',`pick(${(index+n-1)%n})`,'上一项','outline')+icon('chevron-right',`pick(${(index+1)%n})`,'下一项','outline'):''}</div></div>`
  if(run.media&&(!n||(!summary&&pageIndex!==sel?.tile)))return mediaSummary()
  if(!n)return title+'<article class="panel pad stack"><h2>未命中已配置的宣称主题</h2><p>请核对产品分类、隐含语义与下方原文。未命中不表示合规，仍需人工核验。</p><div class="paper context">'+esc(run.input.text)+'</div><div class="row">'+btn('核验产品信息','checklist()','outline')+btn('编辑文案',"go('input')",'primary')+'</div></article>'
@@ -104,7 +143,7 @@ function reviewUI(){
  const code=sel.status==='BLOCK'?0:sel.status==='PROOF'?1:2
  const proofStatus=run.proofs?.docs.length&&topProof(proofRows(sel))
  const chosen=sel.proposed??sel.replacement??suggestion(sel)
- return title+`<div class="flow">${items.map((it,i)=>btn('<div class="bar">'+pill(it.status)+'<span class="muted">'+pad(i+1)+'</span></div><h3>'+esc(it.q)+'</h3><small>'+esc(it.decision||it.hits[0].name)+'</small>',`pick(${i})`,i===index?'on':'')).join('')}</div>
+ return title+`<div class="flow">${items.map((it,i)=>btn('<div class="bar">'+pill(it.status)+'<span class="muted">'+pad(i+1)+'</span></div><h3>'+esc(it.q)+'</h3><small>'+esc(it.decision||it.hits[0].name)+'</small>',`pick(${i})`,(i===index?'on ':'')+(it.decision?'resolved':''))).join('')}</div>
  <div class="compare r${code} ${run.media?'imageReview':''}">${run.media?artwork():`<article class="stack panel"><div class="bar"><h2 class="row">${I('scan-text')} 广告原文</h2>${btn('查看全文 '+I('zoom-in'),'fullText()','outline')}</div>
  <div class="paper"><small>片段 ${pad(index+1)}　/　第 ${run.input.text.slice(0,sel.start).split('\n').length} 行</small><h1><mark>${esc(sel.q)}</mark></h1><div class="context">${highlight(sel)}</div></div>
  <div class="bar muted"><span>按原稿定位 · 修改后请重新审查</span>${btn('编辑原稿 '+I('arrow-up-right'),"go('input')")}</div></article>`}
@@ -129,7 +168,7 @@ function alternate(){
 function decideItem(s){
  const it=current(),v=$('#rewrite').value.trim()
  if(s==='已采纳'&&!v&&!confirm('采纳后将删除整个选中片段，是否继续？'))return
- it.decision=s;it.replacement=s==='已采纳'?v:null;it.proposed=v;run.dirty=true;draw()
+ it.decision=s;it.replacement=s==='已采纳'?v:null;if(s==='已采纳')it.proposed=v;run.dirty=true;draw()
  toast(s==='已采纳'?'已更新改写稿，原文风险保留':s||'已撤销处理')
 }
 function note(){
@@ -226,7 +265,11 @@ function help(){
  dialog('审查说明',`<div class="stack"><p>默认本地处理。测试连接会调用厂商接口。选用模型后，经确认才向该厂商发送正文、类别、片段及适用规则。密钥仅暂存在页面内存中，由工作台主机服务转发。刷新后清空。使用模型须遵守企业数据政策，报告请妥善保管。</p>
  <h3>图片和包装</h3><p>主机 OCR 识别中英文，画框按文字行或模型估计区域定位。视觉模式会发送逐页渲染图和 OCR 片段，可能包含图片中的全部机密信息。请检查重叠切片、脚注和漏识字。脸部、商标、图形及包装标识均需人工复核。</p><h3>自动检查范围</h3><p>按标点拆分片段，由本地关键词和模式匹配召回主题，再用 Playbook 判断。仅匹配到的主题进入明细。机器无法独立验证检测报告、隐含语义或注册状态，可能漏报或误报。所有结果供人工复核。</p>
  <p>产品和包装另填清单。产品属性变动请重新选择并审查，清单事实不会跨片段覆盖宣称。事实变更后请重新确认当前片段。规则中“未知”不能自动豁免。</p>
- <h3>版本提醒</h3>${book.watch.map(w=>'<p>'+w.effective_from+'　'+book.sources[w.source].title+'　'+w.note+'</p>').join('')}<p>主机版可在规则管理配置法规监测。到达对应实施日后须专项复核。</p></div>`)
+ <h3>版本提醒</h3>${book.watch.map(w=>'<p>'+w.effective_from+'　'+book.sources[w.source].title+'　'+w.note+'</p>').join('')}<p>主机版可在规则管理配置法规监测。到达对应实施日后须专项复核。</p><hr><p class="muted">© 2026 Tim Cheung · Released under the MIT License.</p></div>`)
 }
 document.addEventListener('keydown',e=>{if(!modal.open&&view==='input'&&e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();start()}})
+window.addEventListener('beforeunload',e=>{
+ const hasUnsavedDraft=draft.text.trim()&&!Object.values(profiles).some(a=>a[2]===draft.text)
+ if(run?.dirty||hasUnsavedDraft){e.preventDefault();e.returnValue=''}
+})
 if(hosted)initTeam();else draw()

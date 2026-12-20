@@ -10,16 +10,26 @@ const suppliers=[
   info:'核对企业登记信息、经营风险与知识产权归属。',ref:'QCC_API_KEY',
   services:['unified','company','risk','ipr'].map((key,i)=>[['统一入口','企业基座','风控大脑','知产引擎'][i],'https://agent.qcc.com/mcp/'+key+'/stream',[i?'API Key':'OAuth']])},
  {id:'qixin',name:'启信宝',group:'商业调查',docs:'https://www.qixin.com/',ref:'QIXIN_API_KEY',
-  info:'预留企业主体、工商信息和股权关系核查。',services:[]}
+  info:'预留企业主体、工商信息和股权关系核查。',services:[]},
+ {id:'yuandian',name:'元典（华宇元典）',group:'法律数据库',docs:'',ref:'YUANDIAN_MCP_TOKEN',
+  info:'提供法律法规、案例文书、企业信息、证券合规、幻觉校验等 5 类 MCP 服务，已接入 Kimi 等产品。',services:[]},
+ {id:'lawyee',name:'法意（北大法意）',group:'法律数据库',docs:'',ref:'LAWYEE_MCP_TOKEN',
+  info:'又称“中国法律资源库”，提供法规、法院案例、行政执法案例、检察文书等 21 项法律服务。',services:[]},
+ {id:'deli',name:'得理（得理法搜）',group:'法律数据库',docs:'',ref:'DELI_MCP_TOKEN',
+  info:'提供法规检索、类案检索，已上架腾讯 WorkBuddy、千问办公。',services:[]},
+ {id:'fayan',name:'法研（法研普惠）',group:'法律数据库',docs:'',ref:'FAYAN_MCP_TOKEN',
+  info:'提供法律法规检索，已入驻腾讯 WorkBuddy。',services:[]},
+ {id:'jufa',name:'聚法案例',group:'法律数据库',docs:'',ref:'JUFA_MCP_TOKEN',
+  info:'提供司法案例、法律法规、检察文书、合同模板、招投标等数据。',services:[]}
 ]
 const connections=new Map()
 let mcpGroup='全部'
 function mcpPage(){
  const filters=['全部','法律数据库','商业调查']
  return `<div class="cHead">
- <div class="row"><b>明鉴</b>${I('chevron-right')} 数据源管理</div>
+ <div class="row"><b>明鉴 Adverica</b>${I('chevron-right')} 数据源管理</div>
  <div class="seg">${filters.map(g=>btn(g,`mcpGroup='${g}';draw()`,mcpGroup===g?'on':'')).join('')}</div>
- <div class="row" style="justify-content:end">${btn('返回工作台',run?"go('review')":"go('input')",'outline')}${btn(I('download')+' 导出配置','exportMcp()','primary')}</div></div><hr>
+ <div class="row" style="justify-content:end">${btn('返回工作台',run?"go('review')":"go('input')",'outline')}<input id="mcpImport" type="file" accept=".json,application/json" hidden onchange="importMcp(this.files[0]);this.value=''">${btn('导入配置',"$('#mcpImport').click()",'outline')}${btn(I('download')+' 导出配置','exportMcp()','primary')}</div></div><hr>
  <div class="bar"><div><h1>MCP 接口</h1><small>配置草稿　·　${connections.size} 项已配置　·　草稿不联网</small></div>${btn(I('plus')+' 添加自定义服务','configureMcp(-1)','outline')}</div>
  <div class="providers">${suppliers.map((s,i)=>mcpGroup==='全部'||s.group===mcpGroup?providerCard(s,i):'').join('')}</div>
  <div class="row mcpInfo">${I('lock-keyhole')}<div><b>仅检查草稿配置</b><p>不验证账号、不调用供应商，也不发送审查文案。配置仅在本页保留，刷新前可导出。请勿输入真实密钥。</p></div></div>`
@@ -88,9 +98,10 @@ function configureMcp(i){
 function invalidMcp(c){
  if(!c)return '请先设置服务地址和鉴权方式'
  let url
- try{url=new URL(c.endpoint)}catch{return '请填写完整的 HTTPS 服务地址'}
- if(!/^https:\/\//i.test(c.endpoint)||url.protocol!=='https:'||url.username||url.password||/[?#\s\\]/.test(c.endpoint))return '仅支持无账号、查询参数和片段的 HTTPS 地址'
- if(c.auth!=='OAuth'&&!/^[A-Z][A-Z0-9_]{1,54}_(KEY|TOKEN|SECRET)$/.test(c.credentialRef))return '请使用大写变量名，结尾为 _KEY、_TOKEN 或 _SECRET'
+ try{url=new URL(c.endpoint)}catch{return '请填写完整的 HTTPS 或本机 HTTP 服务地址'}
+ const localHttp=url.protocol==='http:'&&['127.0.0.1','localhost','[::1]'].includes(url.hostname)
+ if(!(url.protocol==='https:'||localHttp)||url.username||url.password||/[#\s\\]/.test(c.endpoint))return '仅支持无账号和片段的 HTTPS 地址（或本机 localhost/127.0.0.1 HTTP）'
+ if(c.auth!=='OAuth'&&!/^[A-Z][A-Z0-9_]{1,62}$/.test(c.credentialRef))return '请使用大写字母、数字和下划线组成的环境变量名'
  return ''
 }
 function removeMcp(i){
@@ -115,4 +126,29 @@ function exportMcp(){
  a.href=URL.createObjectURL(new Blob([JSON.stringify(config,null,2)],{type:'application/json'}))
  a.download='明鉴-MCP配置草稿.json';a.click()
  setTimeout(()=>URL.revokeObjectURL(a.href),15000)
+}
+async function importMcp(file){
+ if(!file)return
+ if(file.size>2*1024*1024)return toast('配置文件过大（限 2 MB）')
+ let data
+ try{data=JSON.parse(await file.text())}catch{return toast('无法解析 JSON 文件')}
+ if(data?.schema!=='mingjian.mcp-draft.v1'||!Array.isArray(data.providers))return toast('不是有效的 mingjian.mcp-draft.v1 配置草稿')
+ let ok=0,skip=0
+ for(const p of data.providers){
+  if(!p||typeof p.name!=='string'||!p.name.trim()){skip++;continue}
+  const auth=['OAuth','Bearer Token','API Key'].includes(p.auth)?p.auth:'Bearer Token'
+  const cfg={service:String(p.service||'自定义入口').slice(0,40),transport:'streamableHttp',endpoint:String(p.endpoint||'').trim(),auth,credentialRef:auth==='OAuth'?null:String(p.credentialRef||'').trim()}
+  if(invalidMcp(cfg)){skip++;continue}
+  let target=suppliers.find(s=>s.id===p.id||s.name===p.name)
+  if(!target){
+   const group=p.category==='商业调查'?'商业调查':'法律数据库'
+   const id=typeof p.id==='string'&&/^[a-zA-Z0-9_-]{1,40}$/.test(p.id)?p.id:'custom-'+Date.now()+'-'+ok
+   target={id,name:p.name.trim().slice(0,36),group,custom:true,info:'导入的自定义远程 MCP 服务，接入前请核对地址及授权范围。',services:[]}
+   suppliers.push(target)
+  }
+  connections.set(target.id,cfg)
+  ok++
+ }
+ draw()
+ toast(ok?'已导入 '+ok+' 项配置草稿'+(skip?'（跳过 '+skip+' 项无效记录）':''):'未找到有效配置项')
 }

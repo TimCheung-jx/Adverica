@@ -45,12 +45,19 @@ function parseFindings(content,task,rules){
  })
 }
 async function call(payload,test,request,signal,rulebook){
- const {provider,model,key,task,workspace}=payload
+ const {provider,model,key,task,workspace,baseUrl}=payload
  const config=providers.find(p=>p.id===provider)
  ensure(config&&typeof model==='string'&&/^[a-zA-Z0-9._:/-]{1,100}$/.test(model),'供应商或模型 ID 无效')
  ensure(typeof key==='string'&&/^[!-~]{1,1024}$/.test(key),'请检查 API Key 是否为空或包含空格')
  let url=config.url
- if(provider==='qwen'&&workspace){
+ if(config.custom){
+  let u
+  try{u=new URL(String(baseUrl||'').trim())}catch{}
+  const localHttp=u?.protocol==='http:'&&['127.0.0.1','localhost','[::1]'].includes(u.hostname)
+  ensure(u&&(u.protocol==='https:'||localHttp)&&!u.username&&!u.password&&!u.search&&!u.hash,'自定义 Base URL 须为 HTTPS 地址（或本机 localhost/127.0.0.1 HTTP）')
+  const cleanPath=u.pathname.replace(/\/+$/,'')
+  url=u.origin+(cleanPath.endsWith('/chat/completions')?cleanPath:cleanPath+'/chat/completions')
+ }else if(provider==='qwen'&&workspace){
   ensure(typeof workspace==='string'&&/^[a-z0-9][a-z0-9-]{0,61}$/.test(workspace),'北京业务空间 ID 无效')
   url=url.replace('dashscope.aliyuncs.com',workspace+'.cn-beijing.maas.aliyuncs.com')
  }
@@ -63,16 +70,35 @@ async function call(payload,test,request,signal,rulebook){
   rules=rulebook.rules.filter(r=>r.enabled!==false&&(r.unit==='claim'&&r.topic!=='*'||task.image&&task.pack&&r.unit==='label')&&r.categories.includes(task.profile[0]))
  }
  const messages=test?[{role:'user',content:'Reply only with OK.'}]:promptFor(task,rules)
- const headers={'Content-Type':'application/json',Authorization:'Bearer '+key}
- const res=await request(url,{method:'POST',headers,redirect:'error',signal,body:JSON.stringify({model,messages,stream:false,...(test?{max_tokens:512}:{})})})
+ const isAnthropic=config.protocol==='anthropic'
+ const headers=isAnthropic
+  ?{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01'}
+  :{'Content-Type':'application/json',Authorization:'Bearer '+key}
+ const bodyPayload=isAnthropic?(()=>{
+  const sys=messages.filter(m=>m.role==='system').map(m=>typeof m.content==='string'?m.content:'').join('\n\n')
+  const conv=messages.filter(m=>m.role!=='system').map(m=>{
+   if(!Array.isArray(m.content))return {role:m.role,content:m.content}
+   return {role:m.role,content:m.content.map(part=>{
+    if(part.type==='image_url'&&part.image_url?.url?.startsWith('data:image/jpeg;base64,')){
+     return {type:'image',source:{type:'base64',media_type:'image/jpeg',data:part.image_url.url.slice(23)}}
+    }
+    return {type:'text',text:part.text||''}
+   })}
+  })
+  return {model,...(sys?{system:sys}:{}),messages:conv,max_tokens:test?128:4096}
+ })():{model,messages,stream:false,...(test?{max_tokens:512}:{})}
+ const res=await request(url,{method:'POST',headers,redirect:'error',signal,body:JSON.stringify(bodyPayload)})
  ensure(res.ok,({400:'参数或模型不受支持',401:'密钥无效或已过期',402:'账户余额不足',403:'无权访问该模型或地域不匹配',404:'模型或接口不存在',429:'调用受限，请检查额度或稍后重试'})[res.status]||'供应商返回 HTTP '+res.status)
  const body=await res.json()
- const choice=body?.choices?.[0],content=choice?.message?.content
+ const content=isAnthropic
+  ?(Array.isArray(body?.content)?body.content.filter(c=>c.type==='text').map(c=>c.text).join(''):'')
+  :body?.choices?.[0]?.message?.content
+ const finishReason=isAnthropic?body?.stop_reason:body?.choices?.[0]?.finish_reason
  ensure(typeof content==='string'&&content.trim()&& !content.includes(key),'供应商未返回有效文本，请检查模型和授权')
- ensure(!['length','content_filter'].includes(choice.finish_reason),'模型输出被截断或过滤，请缩短文案或更换模型')
+ ensure(!['length','content_filter','max_tokens','refusal'].includes(finishReason),'模型输出被截断或过滤，请缩短文案或更换模型')
  return test?{ok:true}:{findings:parseFindings(content,task,rules)}
 }
-export function serve(request=fetch,archiveRoot=library,lan=null){
+export function serve(request=fetch,archiveRoot=library,lan=null,localPort=0){
  const team=teamService(archiveRoot,request,!lan)
  if(!lan)team.ready()
  const manager=lan?null:sharing(archiveRoot,options=>serve(request,archiveRoot,options))
@@ -113,13 +139,13 @@ export function serve(request=fetch,archiveRoot=library,lan=null){
   }finally{clearTimeout(timeout)}
  })
  server.on('close',()=>{manager?.stop();team.close()})
- return server.listen(lan?.port??0,ip)
+ return server.listen(lan?.port??localPort,ip)
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  let lan,server
  try{
   if(process.argv.includes('--lan'))lan=lanOptions(library)
-  server=serve(fetch,library,lan)
+  server=serve(fetch,library,lan,52239)
  }catch(e){console.error(e.message);process.exit(1)}
  server.on('error',e=>{console.error(e.code==='EADDRINUSE'?'端口已被占用，请检查是否已启动。':e.message);process.exitCode=1})
  server.on('listening',()=>{

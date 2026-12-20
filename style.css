@@ -494,3 +494,13 @@ details p,details a{font-size:12.5px;margin-top:7px}
  .report h3{font-size:11pt;color:#000;border-left:2.5pt solid #312e81;background:none;break-after:avoid}
  .report p{font-size:9.5pt;color:#111;line-height:1.68}
 }
+
+/* AI 后台运行状态条动效（旋转指示器 + 2px 滑动进度条 + 完成提示） */
+.aiNotice.live{position:relative;overflow:hidden;background:#f2f1ff;color:#2f2a7a;padding:9px 14px 11px;border:1px solid #dbd8fb}
+.aiNotice.done{background:#eefbf4;color:#065f46;border:1px solid #c9f0db}
+.aiSpin{width:14px;height:14px;border:2px solid #c9c4f7;border-top-color:var(--a);border-radius:50%;flex:none;animation:ai-spin .75s linear infinite}
+.aiBar{position:absolute;left:0;right:0;bottom:0;height:2px;background:#e4e1fc;overflow:hidden}
+.aiBar::after{content:"";display:block;width:36%;height:100%;background:var(--a);border-radius:2px;animation:ai-slide 1.4s ease-in-out infinite}
+@keyframes ai-spin{to{transform:rotate(360deg)}}
+@keyframes ai-slide{0%{transform:translateX(-110%)}100%{transform:translateX(380%)}}
+@media(prefers-reduced-motion:reduce){.aiSpin,.aiBar::after{animation:none}}

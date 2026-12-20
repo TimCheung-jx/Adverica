@@ -126,30 +126,57 @@ function mergeSemantic(result,segments,findings){
  }
  result.items.sort((a,b)=>a.start-b.start)
 }
+let aiController=null,aiTick=null
+function stopAiTick(){if(aiTick){clearInterval(aiTick);aiTick=null}}
+function cancelAiReview(){stopAiTick();if(aiController){aiController.abort();aiController=null}}
+function aiElapsedText(sec){
+ const s=Math.max(0,Math.floor(sec))
+ return s>=15?`已耗时 ${s}s · 上游响应较慢，可继续浏览或点取消`:`已耗时 ${s}s`
+}
 async function intelligentReview(result,i){
+ cancelAiReview()
  const segments=splitCopy(result.input.text)
  const byStart=new Map(result.items.map(it=>[it.start,it.hits.map(r=>r.id)]))
  const task={ruleVersion:result.ruleVersion,profile:result.input.profile,product:result.input.title,text:result.input.text,segments:segments.map(({q,start},index)=>({index,q,candidates:byStart.get(start)||[]}))}
  const controller=new AbortController()
- dialog('正在进行语义审查','<p>'+esc(modelLabel(i))+' 正在分析 '+segments.length+' 个片段并生成审查总结'+(typeof activeMcpServers==='function'&&activeMcpServers().length?'（同步通过 MCP 检索法规/标准/案例）':'')+'。取消后保留本地初筛结果。</p><br>'+btn('取消模型请求','modal.close()','outline'))
- const cancel=()=>controller.abort()
- modal.addEventListener('close',cancel,{once:true})
+ aiController=controller
  const label=modelLabel(i)
+ const mcpCount=typeof activeMcpServers==='function'?activeMcpServers().length:0
+ const started=Date.now()
+ result.ai={label,pending:true,mcpCount,started}
+ const target=run
+ if(target)draw()
+ aiTick=setInterval(()=>{
+  if(run!==target||!run.ai?.pending){stopAiTick();return}
+  const el=$('#aiElapsed')
+  if(el)el.textContent=aiElapsedText((Date.now()-started)/1000)
+ },1000)
  try{
   const {findings,summary,suggestions,cases,mcpRefs,mcpErrors,mcpQueried}=await modelRequest(i,task,controller.signal)
-  if(controller.signal.aborted)throw Error('已取消模型请求')
-  const combined=structuredClone(result)
-  mergeSemantic(combined,segments,findings)
-  combined.ai={label,count:findings.length,summary:summary||'',suggestions:suggestions||[],cases:cases||[],mcpRefs:mcpRefs||[],mcpErrors:mcpErrors||[],mcpQueried:mcpQueried||0}
-  return combined
- }catch(e){
-  result.ai={label,error:e.message}
+  if(controller.signal.aborted||run!==target)return result
+  stopAiTick()
+  const elapsed=((Date.now()-started)/1000).toFixed(1)
+  mergeSemantic(result,segments,findings)
+  result.ai={label,count:findings.length,elapsed,summary:summary||'',suggestions:suggestions||[],cases:cases||[],mcpRefs:mcpRefs||[],mcpErrors:mcpErrors||[],mcpQueried:mcpQueried||0}
+  if(run===target){draw();toast('AI 语义审查与总结已更新（'+elapsed+'s）')}
   return result
- }finally{modal.removeEventListener('close',cancel);modal.close()}
+ }catch(e){
+  if(run!==target)return result
+  stopAiTick()
+  result.ai={label,error:controller.signal.aborted?'已取消语义审查，保留本地初筛结果':e.message}
+  draw()
+  return result
+ }finally{stopAiTick();if(aiController===controller)aiController=null}
 }
 function modelNotice(){
  if(!run.ai)return ''
+ if(run.ai.pending){
+  const sec=(Date.now()-(run.ai.started||Date.now()))/1000
+  const stage=run.ai.mcpCount?'检索 MCP 资料并生成法律总结':'后台语义分析并生成法律总结'
+  return `<div class="aiNotice live bar" role="status"><span class="aiSpin" aria-hidden="true"></span><span class="grow"><b>${esc(run.ai.label)}</b>　${stage}　<span class="muted" id="aiElapsed">${aiElapsedText(sec)}</span></span>${btn('取消','cancelAiReview()','outline')}<i class="aiBar" aria-hidden="true"></i></div>`
+ }
  if(run.ai.partial)return '<div class="aiNotice warn">'+esc(run.ai.label)+' · 未完成全图核验，已保留本地结果。'+esc(run.ai.partial)+'</div>'
  const mcpBadge=run.ai.mcpQueried?`　·　MCP 检索 ${run.ai.mcpRefs?.length||0} 条实时资料${run.ai.mcpErrors?.length?'（'+run.ai.mcpErrors.length+' 项失败）':''}`:'　·　未连接在线 MCP（仅引用本地规则库）'
- return `<div class="aiNotice ${run.ai.error?'warn':''}">${I('bot')} ${esc(run.ai.label)}　${run.ai.error?'仅本地结果 · '+esc(run.ai.error):'语义审查完成 · '+run.ai.count+' 个模型提示'+mcpBadge}</div>`
+ const timeBadge=run.ai.elapsed?`　·　耗时 ${run.ai.elapsed}s`:''
+ return `<div class="aiNotice ${run.ai.error?'warn':'done'}">${I('bot')} ${esc(run.ai.label)}　${run.ai.error?'仅本地结果 · '+esc(run.ai.error):'语义审查完成 · '+run.ai.count+' 个模型提示'+timeBadge+mcpBadge}</div>`
 }

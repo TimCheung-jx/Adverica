@@ -120,8 +120,9 @@ async function beginReview(){
  if(!rechecking&&run?.ruleVersion===book.version&&selectedProvider<0&&run&&!run.media&&!run.ai&&JSON.stringify(input)===JSON.stringify(run.input))return go('review')
  if(run&&run.dirty&&!confirm('新审查会替换当前复核记录，请先导出需要保留的报告。继续吗？'))return
  const base=analyze(input)
- finishReview(i<0?base:await intelligentReview(base,i))
+ finishReview(base)
  index=ri=0;summary=false;go('review')
+ if(i>=0)intelligentReview(run,i)
 }
 function pick(i,j=0){if(run.media)pageIndex=run.items[i].tile;index=i;ri=j;summary=false;go('review')}
 function highlight(it){

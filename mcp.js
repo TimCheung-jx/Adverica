@@ -24,6 +24,14 @@ const suppliers=[
 ]
 const connections=new Map()
 let mcpGroup='全部'
+function activeMcpServers(){
+ const out=[]
+ for(const s of suppliers){
+  const c=connections.get(s.id)
+  if(c?.endpoint&&c.activeForReview!==false)out.push({id:s.id,name:s.name,group:s.group,endpoint:c.endpoint,credentialRef:c.credentialRef||'',token:c.token||''})
+ }
+ return out
+}
 function mcpPage(){
  const filters=['全部','法律数据库','商业调查']
  return `<div class="cHead">
@@ -54,6 +62,8 @@ function configureMcp(i){
  <label>服务地址<input id="dbUrl" type="url" maxlength="400" required ${manual?'':'readonly'} value="${esc(c?.endpoint)}" placeholder="https://…/mcp"></label>
  <label>鉴权方式<select id="dbAuth"></select></label>
  <label id="dbRefLabel">凭证环境变量名<input id="dbRef" maxlength="64" spellcheck="false" value="${esc(c?.credentialRef||s?.ref||'MCP_API_KEY')}"></label>
+ <label id="dbTokenLabel">当前会话临时 Token（选填，仅内存保存，不写入导出文件）<input id="dbToken" type="password" maxlength="512" autocomplete="new-password" spellcheck="false" value="${esc(c?.token||'')}" placeholder="留空则尝试读取主机环境变量"></label>
+ <label class="inlineCheck"><input id="dbAuto" type="checkbox" ${c?.activeForReview!==false?'checked':''}> 大模型审查时自动通过此 MCP 检索法规、标准与案例</label>
  <p id="authInfo"></p><p id="dbError" role="alert" style="color:#be123c"></p>
  <div class="bar"><div>${c||s?.custom?btn(s.custom?'删除服务':'清除配置',`removeMcp(${i})`,'outline'):''}</div>
  <div class="row">${btn('取消','modal.close()','outline')}<button class="primary" type="submit">保存配置</button></div></div></form>`)
@@ -82,7 +92,7 @@ function configureMcp(i){
   const name=custom?$('#dbName').value.trim():s.name
   if(!name||suppliers.some((item,j)=>i!==j&&item.name===name))return error('请填写不重复的服务名称。')
   const group=custom?$('#dbGroup').value:s.group
-  const cfg={service:manual?'自定义入口':s.services[$('#dbService').selectedIndex][0],transport:'streamableHttp',endpoint:$('#dbUrl').value.trim(),auth:auth.value,credentialRef:auth.value==='OAuth'?null:$('#dbRef').value.trim()}
+  const cfg={service:manual?'自定义入口':s.services[$('#dbService').selectedIndex][0],transport:'streamableHttp',endpoint:$('#dbUrl').value.trim(),auth:auth.value,credentialRef:auth.value==='OAuth'?null:$('#dbRef').value.trim(),token:auth.value==='OAuth'?'':$('#dbToken').value.trim(),activeForReview:$('#dbAuto').checked}
   const problem=invalidMcp(cfg)
   if(problem)return error(problem)
   const id=s?.id||'custom-'+Date.now()
@@ -120,7 +130,10 @@ function lintMcp(i){
 }
 function exportMcp(){
  if(!connections.size)return toast('请先配置至少一个数据源')
- const providers=suppliers.filter(s=>connections.has(s.id)).map(s=>({id:s.id,name:s.name,category:s.group,enabled:false,...connections.get(s.id)}))
+ const providers=suppliers.filter(s=>connections.has(s.id)).map(s=>{
+  const {token,activeForReview,...safe}=connections.get(s.id)
+  return {id:s.id,name:s.name,category:s.group,enabled:false,...safe}
+ })
  const config={schema:'mingjian.mcp-draft.v1',providers}
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob([JSON.stringify(config,null,2)],{type:'application/json'}))

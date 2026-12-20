@@ -31,7 +31,8 @@ function reportLines(info=project){
  add(run.media?'明鉴 Adverica · 广告与包装合规审查意见书':'明鉴 Adverica · 广告文案合规审查意见书',1)
  add('产品名称：'+input.title+(info.brand?'　｜　品牌：'+info.brand:'')+(info.sku?'　｜　SKU：'+info.sku:''))
  add('产品类别：'+profiles[input.profile][0]+'（中国大陆）　｜　审查时间：'+run.time+'　｜　规则版本：v'+(run.ruleVersion||book.version)+'（'+(run.ruleDate||book.as_of)+'）')
- add('审查结论摘要：本次共识别 '+items.length+' 处需关注宣称，其中高风险 '+high+' 处、需补证 '+proofCnt+' 处、待人工核验/优化 '+reviewCnt+' 处。'+(run.ai?'已启用辅助模型：'+run.ai.label+(run.ai.error?'（调用未完成，仅基于本地规则初筛）':'（语义辅助复核已完成）')+'。':'审查方式：本地规则初筛。'))
+ add('审查结论摘要：本次共识别 '+items.length+' 处需关注宣称，其中高风险 '+high+' 处、需补证 '+proofCnt+' 处、待人工核验/优化 '+reviewCnt+' 处。'+(run.ai?'已启用辅助模型：'+run.ai.label+(run.ai.error?'（调用未完成，仅基于本地规则初筛）':'（语义分析、总结与建议已生成'+(run.ai.mcpRefs?.length?'；已通过 MCP 检索 '+run.ai.mcpRefs.length+' 条外部法规/标准/案例':'')+'）')+'。':'审查方式：本地规则初筛。'))
+ if(run.ai?.summary)add('综合分析意见（大模型）：'+run.ai.summary)
  add('重要声明：本意见书系上市前合规初筛辅助文件，不构成正式法律意见。所有未命中项、已忽略项或模型意见，均须在发布前由企业法务及业务负责人最终审定。')
 
  // 一、广告内容
@@ -99,18 +100,39 @@ function reportLines(info=project){
 
  // 三、处罚案例
  add('三、处罚案例',2)
+ const mcpCases=(run.ai?.mcpRefs||[]).filter(r=>r.kind==='penalty'||r.kind==='case')
+ const aiCases=run.ai?.cases||[]
  const cases=matchedCases(items)
- if(!cases.length){
+ if(!mcpCases.length&&!aiCases.length&&!cases.length){
   add('未发现与本次问题直接对应的公开典型处罚案例。')
  }else{
-  add('以下为国家市场监督管理总局及地方市场监管/药监部门公开通报的同类典型执法情形，供风险评估参考（不代表具体个案必然适用相同处罚幅度）：')
-  for(const [idx,c] of cases.entries()){
-   add((idx+1)+'. '+c.title+'：'+c.detail)
+  let num=1
+  if(mcpCases.length){
+   add('（一）通过 MCP 实时检索到的行政处罚 / 民商事案例：')
+   for(const r of mcpCases){
+    add((num++)+'. ［'+r.server+' · '+r.label+'］检索词「'+r.query+'」：'+r.excerpt)
+   }
+  }
+  if(aiCases.length){
+   add((mcpCases.length?'（二）':'')+'大模型归纳参考案例：')
+   for(const c of aiCases){
+    add((num++)+'. '+c.title+(c.source?'［'+c.source+'］':'')+'：'+c.summary)
+   }
+  }
+  if(cases.length){
+   add((mcpCases.length||aiCases.length?'（三）':'')+'以下为国家市场监督管理总局及地方市场监管/药监部门公开通报的同类典型执法情形，供风险评估参考（不代表具体个案必然适用相同处罚幅度）：')
+   for(const c of cases){
+    add((num++)+'. '+c.title+'：'+c.detail)
+   }
   }
  }
 
  // 四、修改建议
  add('四、修改建议',2)
+ if(run.ai?.suggestions?.length){
+  add('总体整改建议（大模型）：')
+  for(const [idx,sg] of run.ai.suggestions.entries())add((idx+1)+'. '+sg)
+ }
  if(!items.length){
   add('暂无必须修改的文字项，建议发布前完成人工通读复核。')
  }else{
@@ -161,6 +183,13 @@ function reportLines(info=project){
   add('（二）参考法规与官方来源索引：')
   for(const k of sources){
    add('• 《'+book.sources[k].title+'》　'+book.sources[k].url)
+  }
+ }
+ const mcpLawRefs=(run.ai?.mcpRefs||[]).filter(r=>r.kind!=='penalty'&&r.kind!=='case')
+ if(mcpLawRefs.length){
+  add('（三）本次审查通过 MCP 自动检索的实时法规 / 标准 / 商业调查摘要：')
+  for(const r of mcpLawRefs){
+   add('• ［'+r.server+' · '+r.label+'］'+r.excerpt)
   }
  }
  return lines

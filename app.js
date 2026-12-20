@@ -33,7 +33,7 @@ function draw(){
  const steps=[['input','文案输入'],['review','宣称核验'],['proof','证据核验'],['edit','改写稿']]
  main.innerHTML=`<aside class="rail stack" aria-label="主导航">
  <div class="railHead"><span class="railBrand"><span class="logo">${I('shield-check')}</span><span class="railLabel"><b>明鉴</b><small class="railSub">Adverica</small></span></span>${icon(railCollapsed?'chevron-right':'chevron-left','toggleRail()',railCollapsed?'展开侧边栏':'收起侧边栏','railToggle')}</div>
- ${group('工作台',item(I('scan-text'),'审查工作台',`go(${workbenchActive?`'${view}'`:(run?"'review'":"'input'")})`,'审查工作台',workbenchActive)+(hosted?item(I('folder-open'),'项目档案','openProjects()','项目管理',view==='projects')+item(statsIcon,'审查看板','openStats()','审查数据看板',view==='stats'):''))}
+ ${group('工作台',item(I('scan-text'),'审查工作台',`go(${workbenchActive?`'${view}'`:(run?"'review'":"'input'")})`,'审查工作台',workbenchActive)+(hosted?item(I('list-checks'),'协作审批','openTeam()','协作审批',view==='team')+item(I('folder-open'),'项目档案','openProjects()','项目管理',view==='projects')+item(statsIcon,'审查看板','openStats()','审查数据看板',view==='stats'):''))}
  ${group('合规资产',item(I('book-open'),hosted?'规则管理':'规则库',hosted?'openRules()':'library()',hosted?'规则管理':'规则库',view==='rules')+item(I('file-check-2'),'导出报告','report()','审查报告'))}
  ${group('系统设置',item(I('bot'),'大模型配置',"go('models')",'大模型供应商',view==='models')+item(I('plug'),'外部集成',"go('mcp')",'MCP 接口',view==='mcp','<span class="railBadge">草稿</span>'))}
  <div class="grow"></div>${langToggle()}<hr>

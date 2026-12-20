@@ -84,9 +84,10 @@ function saveModel(i){
 }
 async function modelRequest(i,task,signal){
  const {model,key,workspace,baseUrl}=sessions[i]
+ const mcpServers=task&&typeof activeMcpServers==='function'?activeMcpServers():[]
  let response
  try{
-  response=await fetch(task?'/api/review':'/api/test',{method:'POST',headers:{...teamHeaders(),'Content-Type':'application/json','X-Mingjian':'1'},body:JSON.stringify({provider:providers[i].id,key,workspace,baseUrl,model,task}),signal})
+  response=await fetch(task?'/api/review':'/api/test',{method:'POST',headers:{...teamHeaders(),'Content-Type':'application/json','X-Mingjian':'1'},body:JSON.stringify({provider:providers[i].id,key,workspace,baseUrl,model,task,mcpServers}),signal})
  }catch{throw Error(signal?.aborted?'已取消模型请求':'无法访问工作台主机服务，请重新启动明鉴')}
  const data=await response.json()
  if(!response.ok)throw Error(data.error||'请求失败')
@@ -101,8 +102,9 @@ async function testConnection(i){
   const data=await modelRequest(i)
   s.ok=data.ok===true
   s.msg=s.ok?'连接通过 · '+((Date.now()-start)/1000).toFixed(1)+' 秒':'响应无法识别'
+  if(s.ok){selectedProvider=i;toast('已自动设为默认审查模型 · '+modelLabel(i))}
  }catch(e){s.ok=false;s.msg=e.message}
- finally{s.busy=false;syncCard(i)}
+ finally{s.busy=false;syncCard(i);if(s.ok)draw()}
 }
 function modeButton(){
  return btn(I('bot')+'<span class="clip">'+esc(selectedProvider<0?'配置大模型':modelLabel(selectedProvider))+'</span>',"go('models')",'outline modeButton')
@@ -127,18 +129,18 @@ function mergeSemantic(result,segments,findings){
 async function intelligentReview(result,i){
  const segments=splitCopy(result.input.text)
  const byStart=new Map(result.items.map(it=>[it.start,it.hits.map(r=>r.id)]))
- const task={ruleVersion:result.ruleVersion,profile:result.input.profile,text:result.input.text,segments:segments.map(({q,start},index)=>({index,q,candidates:byStart.get(start)||[]}))}
+ const task={ruleVersion:result.ruleVersion,profile:result.input.profile,product:result.input.title,text:result.input.text,segments:segments.map(({q,start},index)=>({index,q,candidates:byStart.get(start)||[]}))}
  const controller=new AbortController()
- dialog('正在进行语义审查','<p>'+esc(modelLabel(i))+' 正在核对 '+segments.length+' 个片段。取消后保留本地初筛结果。</p><br>'+btn('取消模型请求','modal.close()','outline'))
+ dialog('正在进行语义审查','<p>'+esc(modelLabel(i))+' 正在分析 '+segments.length+' 个片段并生成审查总结'+(typeof activeMcpServers==='function'&&activeMcpServers().length?'（同步通过 MCP 检索法规/标准/案例）':'')+'。取消后保留本地初筛结果。</p><br>'+btn('取消模型请求','modal.close()','outline'))
  const cancel=()=>controller.abort()
  modal.addEventListener('close',cancel,{once:true})
  const label=modelLabel(i)
  try{
-  const {findings}=await modelRequest(i,task,controller.signal)
+  const {findings,summary,suggestions,cases,mcpRefs,mcpErrors,mcpQueried}=await modelRequest(i,task,controller.signal)
   if(controller.signal.aborted)throw Error('已取消模型请求')
   const combined=structuredClone(result)
   mergeSemantic(combined,segments,findings)
-  combined.ai={label,count:findings.length}
+  combined.ai={label,count:findings.length,summary:summary||'',suggestions:suggestions||[],cases:cases||[],mcpRefs:mcpRefs||[],mcpErrors:mcpErrors||[],mcpQueried:mcpQueried||0}
   return combined
  }catch(e){
   result.ai={label,error:e.message}
@@ -148,5 +150,6 @@ async function intelligentReview(result,i){
 function modelNotice(){
  if(!run.ai)return ''
  if(run.ai.partial)return '<div class="aiNotice warn">'+esc(run.ai.label)+' · 未完成全图核验，已保留本地结果。'+esc(run.ai.partial)+'</div>'
- return `<div class="aiNotice ${run.ai.error?'warn':''}">${I('bot')} ${esc(run.ai.label)}　${run.ai.error?'仅本地结果 · '+esc(run.ai.error):'语义审查完成 · '+run.ai.count+' 个模型提示，其他片段沿用本地判断'}</div>`
+ const mcpBadge=run.ai.mcpQueried?`　·　MCP 检索 ${run.ai.mcpRefs?.length||0} 条实时资料${run.ai.mcpErrors?.length?'（'+run.ai.mcpErrors.length+' 项失败）':''}`:'　·　未连接在线 MCP（仅引用本地规则库）'
+ return `<div class="aiNotice ${run.ai.error?'warn':''}">${I('bot')} ${esc(run.ai.label)}　${run.ai.error?'仅本地结果 · '+esc(run.ai.error):'语义审查完成 · '+run.ai.count+' 个模型提示'+mcpBadge}</div>`
 }

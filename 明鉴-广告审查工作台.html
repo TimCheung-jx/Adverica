@@ -738,7 +738,8 @@ function reportLines(info=project){
  add(run.media?'明鉴 Adverica · 广告与包装合规审查意见书':'明鉴 Adverica · 广告文案合规审查意见书',1)
  add('产品名称：'+input.title+(info.brand?'　｜　品牌：'+info.brand:'')+(info.sku?'　｜　SKU：'+info.sku:''))
  add('产品类别：'+profiles[input.profile][0]+'（中国大陆）　｜　审查时间：'+run.time+'　｜　规则版本：v'+(run.ruleVersion||book.version)+'（'+(run.ruleDate||book.as_of)+'）')
- add('审查结论摘要：本次共识别 '+items.length+' 处需关注宣称，其中高风险 '+high+' 处、需补证 '+proofCnt+' 处、待人工核验/优化 '+reviewCnt+' 处。'+(run.ai?'已启用辅助模型：'+run.ai.label+(run.ai.error?'（调用未完成，仅基于本地规则初筛）':'（语义辅助复核已完成）')+'。':'审查方式：本地规则初筛。'))
+ add('审查结论摘要：本次共识别 '+items.length+' 处需关注宣称，其中高风险 '+high+' 处、需补证 '+proofCnt+' 处、待人工核验/优化 '+reviewCnt+' 处。'+(run.ai?'已启用辅助模型：'+run.ai.label+(run.ai.error?'（调用未完成，仅基于本地规则初筛）':'（语义分析、总结与建议已生成'+(run.ai.mcpRefs?.length?'；已通过 MCP 检索 '+run.ai.mcpRefs.length+' 条外部法规/标准/案例':'')+'）')+'。':'审查方式：本地规则初筛。'))
+ if(run.ai?.summary)add('综合分析意见（大模型）：'+run.ai.summary)
  add('重要声明：本意见书系上市前合规初筛辅助文件，不构成正式法律意见。所有未命中项、已忽略项或模型意见，均须在发布前由企业法务及业务负责人最终审定。')
 
  // 一、广告内容
@@ -806,18 +807,39 @@ function reportLines(info=project){
 
  // 三、处罚案例
  add('三、处罚案例',2)
+ const mcpCases=(run.ai?.mcpRefs||[]).filter(r=>r.kind==='penalty'||r.kind==='case')
+ const aiCases=run.ai?.cases||[]
  const cases=matchedCases(items)
- if(!cases.length){
+ if(!mcpCases.length&&!aiCases.length&&!cases.length){
   add('未发现与本次问题直接对应的公开典型处罚案例。')
  }else{
-  add('以下为国家市场监督管理总局及地方市场监管/药监部门公开通报的同类典型执法情形，供风险评估参考（不代表具体个案必然适用相同处罚幅度）：')
-  for(const [idx,c] of cases.entries()){
-   add((idx+1)+'. '+c.title+'：'+c.detail)
+  let num=1
+  if(mcpCases.length){
+   add('（一）通过 MCP 实时检索到的行政处罚 / 民商事案例：')
+   for(const r of mcpCases){
+    add((num++)+'. ［'+r.server+' · '+r.label+'］检索词「'+r.query+'」：'+r.excerpt)
+   }
+  }
+  if(aiCases.length){
+   add((mcpCases.length?'（二）':'')+'大模型归纳参考案例：')
+   for(const c of aiCases){
+    add((num++)+'. '+c.title+(c.source?'［'+c.source+'］':'')+'：'+c.summary)
+   }
+  }
+  if(cases.length){
+   add((mcpCases.length||aiCases.length?'（三）':'')+'以下为国家市场监督管理总局及地方市场监管/药监部门公开通报的同类典型执法情形，供风险评估参考（不代表具体个案必然适用相同处罚幅度）：')
+   for(const c of cases){
+    add((num++)+'. '+c.title+'：'+c.detail)
+   }
   }
  }
 
  // 四、修改建议
  add('四、修改建议',2)
+ if(run.ai?.suggestions?.length){
+  add('总体整改建议（大模型）：')
+  for(const [idx,sg] of run.ai.suggestions.entries())add((idx+1)+'. '+sg)
+ }
  if(!items.length){
   add('暂无必须修改的文字项，建议发布前完成人工通读复核。')
  }else{
@@ -868,6 +890,13 @@ function reportLines(info=project){
   add('（二）参考法规与官方来源索引：')
   for(const k of sources){
    add('• 《'+book.sources[k].title+'》　'+book.sources[k].url)
+  }
+ }
+ const mcpLawRefs=(run.ai?.mcpRefs||[]).filter(r=>r.kind!=='penalty'&&r.kind!=='case')
+ if(mcpLawRefs.length){
+  add('（三）本次审查通过 MCP 自动检索的实时法规 / 标准 / 商业调查摘要：')
+  for(const r of mcpLawRefs){
+   add('• ［'+r.server+' · '+r.label+'］'+r.excerpt)
   }
  }
  return lines
@@ -944,6 +973,14 @@ const suppliers=[
 ]
 const connections=new Map()
 let mcpGroup='全部'
+function activeMcpServers(){
+ const out=[]
+ for(const s of suppliers){
+  const c=connections.get(s.id)
+  if(c?.endpoint&&c.activeForReview!==false)out.push({id:s.id,name:s.name,group:s.group,endpoint:c.endpoint,credentialRef:c.credentialRef||'',token:c.token||''})
+ }
+ return out
+}
 function mcpPage(){
  const filters=['全部','法律数据库','商业调查']
  return `<div class="cHead">
@@ -974,6 +1011,8 @@ function configureMcp(i){
  <label>服务地址<input id="dbUrl" type="url" maxlength="400" required ${manual?'':'readonly'} value="${esc(c?.endpoint)}" placeholder="https://…/mcp"></label>
  <label>鉴权方式<select id="dbAuth"></select></label>
  <label id="dbRefLabel">凭证环境变量名<input id="dbRef" maxlength="64" spellcheck="false" value="${esc(c?.credentialRef||s?.ref||'MCP_API_KEY')}"></label>
+ <label id="dbTokenLabel">当前会话临时 Token（选填，仅内存保存，不写入导出文件）<input id="dbToken" type="password" maxlength="512" autocomplete="new-password" spellcheck="false" value="${esc(c?.token||'')}" placeholder="留空则尝试读取主机环境变量"></label>
+ <label class="inlineCheck"><input id="dbAuto" type="checkbox" ${c?.activeForReview!==false?'checked':''}> 大模型审查时自动通过此 MCP 检索法规、标准与案例</label>
  <p id="authInfo"></p><p id="dbError" role="alert" style="color:#be123c"></p>
  <div class="bar"><div>${c||s?.custom?btn(s.custom?'删除服务':'清除配置',`removeMcp(${i})`,'outline'):''}</div>
  <div class="row">${btn('取消','modal.close()','outline')}<button class="primary" type="submit">保存配置</button></div></div></form>`)
@@ -1002,7 +1041,7 @@ function configureMcp(i){
   const name=custom?$('#dbName').value.trim():s.name
   if(!name||suppliers.some((item,j)=>i!==j&&item.name===name))return error('请填写不重复的服务名称。')
   const group=custom?$('#dbGroup').value:s.group
-  const cfg={service:manual?'自定义入口':s.services[$('#dbService').selectedIndex][0],transport:'streamableHttp',endpoint:$('#dbUrl').value.trim(),auth:auth.value,credentialRef:auth.value==='OAuth'?null:$('#dbRef').value.trim()}
+  const cfg={service:manual?'自定义入口':s.services[$('#dbService').selectedIndex][0],transport:'streamableHttp',endpoint:$('#dbUrl').value.trim(),auth:auth.value,credentialRef:auth.value==='OAuth'?null:$('#dbRef').value.trim(),token:auth.value==='OAuth'?'':$('#dbToken').value.trim(),activeForReview:$('#dbAuto').checked}
   const problem=invalidMcp(cfg)
   if(problem)return error(problem)
   const id=s?.id||'custom-'+Date.now()
@@ -1040,7 +1079,10 @@ function lintMcp(i){
 }
 function exportMcp(){
  if(!connections.size)return toast('请先配置至少一个数据源')
- const providers=suppliers.filter(s=>connections.has(s.id)).map(s=>({id:s.id,name:s.name,category:s.group,enabled:false,...connections.get(s.id)}))
+ const providers=suppliers.filter(s=>connections.has(s.id)).map(s=>{
+  const {token,activeForReview,...safe}=connections.get(s.id)
+  return {id:s.id,name:s.name,category:s.group,enabled:false,...safe}
+ })
  const config={schema:'mingjian.mcp-draft.v1',providers}
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob([JSON.stringify(config,null,2)],{type:'application/json'}))
@@ -1282,9 +1324,10 @@ function saveModel(i){
 }
 async function modelRequest(i,task,signal){
  const {model,key,workspace,baseUrl}=sessions[i]
+ const mcpServers=task&&typeof activeMcpServers==='function'?activeMcpServers():[]
  let response
  try{
-  response=await fetch(task?'/api/review':'/api/test',{method:'POST',headers:{...teamHeaders(),'Content-Type':'application/json','X-Mingjian':'1'},body:JSON.stringify({provider:providers[i].id,key,workspace,baseUrl,model,task}),signal})
+  response=await fetch(task?'/api/review':'/api/test',{method:'POST',headers:{...teamHeaders(),'Content-Type':'application/json','X-Mingjian':'1'},body:JSON.stringify({provider:providers[i].id,key,workspace,baseUrl,model,task,mcpServers}),signal})
  }catch{throw Error(signal?.aborted?'已取消模型请求':'无法访问工作台主机服务，请重新启动明鉴')}
  const data=await response.json()
  if(!response.ok)throw Error(data.error||'请求失败')
@@ -1299,8 +1342,9 @@ async function testConnection(i){
   const data=await modelRequest(i)
   s.ok=data.ok===true
   s.msg=s.ok?'连接通过 · '+((Date.now()-start)/1000).toFixed(1)+' 秒':'响应无法识别'
+  if(s.ok){selectedProvider=i;toast('已自动设为默认审查模型 · '+modelLabel(i))}
  }catch(e){s.ok=false;s.msg=e.message}
- finally{s.busy=false;syncCard(i)}
+ finally{s.busy=false;syncCard(i);if(s.ok)draw()}
 }
 function modeButton(){
  return btn(I('bot')+'<span class="clip">'+esc(selectedProvider<0?'配置大模型':modelLabel(selectedProvider))+'</span>',"go('models')",'outline modeButton')
@@ -1325,18 +1369,18 @@ function mergeSemantic(result,segments,findings){
 async function intelligentReview(result,i){
  const segments=splitCopy(result.input.text)
  const byStart=new Map(result.items.map(it=>[it.start,it.hits.map(r=>r.id)]))
- const task={ruleVersion:result.ruleVersion,profile:result.input.profile,text:result.input.text,segments:segments.map(({q,start},index)=>({index,q,candidates:byStart.get(start)||[]}))}
+ const task={ruleVersion:result.ruleVersion,profile:result.input.profile,product:result.input.title,text:result.input.text,segments:segments.map(({q,start},index)=>({index,q,candidates:byStart.get(start)||[]}))}
  const controller=new AbortController()
- dialog('正在进行语义审查','<p>'+esc(modelLabel(i))+' 正在核对 '+segments.length+' 个片段。取消后保留本地初筛结果。</p><br>'+btn('取消模型请求','modal.close()','outline'))
+ dialog('正在进行语义审查','<p>'+esc(modelLabel(i))+' 正在分析 '+segments.length+' 个片段并生成审查总结'+(typeof activeMcpServers==='function'&&activeMcpServers().length?'（同步通过 MCP 检索法规/标准/案例）':'')+'。取消后保留本地初筛结果。</p><br>'+btn('取消模型请求','modal.close()','outline'))
  const cancel=()=>controller.abort()
  modal.addEventListener('close',cancel,{once:true})
  const label=modelLabel(i)
  try{
-  const {findings}=await modelRequest(i,task,controller.signal)
+  const {findings,summary,suggestions,cases,mcpRefs,mcpErrors,mcpQueried}=await modelRequest(i,task,controller.signal)
   if(controller.signal.aborted)throw Error('已取消模型请求')
   const combined=structuredClone(result)
   mergeSemantic(combined,segments,findings)
-  combined.ai={label,count:findings.length}
+  combined.ai={label,count:findings.length,summary:summary||'',suggestions:suggestions||[],cases:cases||[],mcpRefs:mcpRefs||[],mcpErrors:mcpErrors||[],mcpQueried:mcpQueried||0}
   return combined
  }catch(e){
   result.ai={label,error:e.message}
@@ -1346,7 +1390,8 @@ async function intelligentReview(result,i){
 function modelNotice(){
  if(!run.ai)return ''
  if(run.ai.partial)return '<div class="aiNotice warn">'+esc(run.ai.label)+' · 未完成全图核验，已保留本地结果。'+esc(run.ai.partial)+'</div>'
- return `<div class="aiNotice ${run.ai.error?'warn':''}">${I('bot')} ${esc(run.ai.label)}　${run.ai.error?'仅本地结果 · '+esc(run.ai.error):'语义审查完成 · '+run.ai.count+' 个模型提示，其他片段沿用本地判断'}</div>`
+ const mcpBadge=run.ai.mcpQueried?`　·　MCP 检索 ${run.ai.mcpRefs?.length||0} 条实时资料${run.ai.mcpErrors?.length?'（'+run.ai.mcpErrors.length+' 项失败）':''}`:'　·　未连接在线 MCP（仅引用本地规则库）'
+ return `<div class="aiNotice ${run.ai.error?'warn':''}">${I('bot')} ${esc(run.ai.label)}　${run.ai.error?'仅本地结果 · '+esc(run.ai.error):'语义审查完成 · '+run.ai.count+' 个模型提示'+mcpBadge}</div>`
 }
 
 const formats={poster:'宣传海报',pack:'包装设计稿',long:'电商长图'}
@@ -3575,7 +3620,7 @@ function draw(){
  const steps=[['input','文案输入'],['review','宣称核验'],['proof','证据核验'],['edit','改写稿']]
  main.innerHTML=`<aside class="rail stack" aria-label="主导航">
  <div class="railHead"><span class="railBrand"><span class="logo">${I('shield-check')}</span><span class="railLabel"><b>明鉴</b><small class="railSub">Adverica</small></span></span>${icon(railCollapsed?'chevron-right':'chevron-left','toggleRail()',railCollapsed?'展开侧边栏':'收起侧边栏','railToggle')}</div>
- ${group('工作台',item(I('scan-text'),'审查工作台',`go(${workbenchActive?`'${view}'`:(run?"'review'":"'input'")})`,'审查工作台',workbenchActive)+(hosted?item(I('folder-open'),'项目档案','openProjects()','项目管理',view==='projects')+item(statsIcon,'审查看板','openStats()','审查数据看板',view==='stats'):''))}
+ ${group('工作台',item(I('scan-text'),'审查工作台',`go(${workbenchActive?`'${view}'`:(run?"'review'":"'input'")})`,'审查工作台',workbenchActive)+(hosted?item(I('list-checks'),'协作审批','openTeam()','协作审批',view==='team')+item(I('folder-open'),'项目档案','openProjects()','项目管理',view==='projects')+item(statsIcon,'审查看板','openStats()','审查数据看板',view==='stats'):''))}
  ${group('合规资产',item(I('book-open'),hosted?'规则管理':'规则库',hosted?'openRules()':'library()',hosted?'规则管理':'规则库',view==='rules')+item(I('file-check-2'),'导出报告','report()','审查报告'))}
  ${group('系统设置',item(I('bot'),'大模型配置',"go('models')",'大模型供应商',view==='models')+item(I('plug'),'外部集成',"go('mcp')",'MCP 接口',view==='mcp','<span class="railBadge">草稿</span>'))}
  <div class="grow"></div>${langToggle()}<hr>

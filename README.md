@@ -111,6 +111,6 @@ node verify-amendment-ui.cjs
 
 ## 许可证 / License
 
-Copyright © 2026 **Tim Cheung**. Released under the [MIT License](LICENSE).
+Copyright © 2026 **Tim Cheung**. Released under the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE) (`LicenseRef-MITNC-1.0`, source-available).
 
 Third-party components retain their respective licenses: [fflate](LICENSE-fflate), [Lucide](LICENSE-lucide), and [Nodemailer](vendor/nodemailer/LICENSE).

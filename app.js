@@ -43,7 +43,7 @@ function draw(){
  <div class="row" style="justify-content:end">${view==='input'?modeButton()+btn(I('plug')+' MCP 接口',"go('mcp')",'outline'):btn(I('list-checks')+' 核验清单','checklist()','outline')}${view==='input'?'':btn(I('download')+' 导出报告','report()','primary')}</div></div><hr>
  ${hosted?projectBar():''}
  ${view==='input'?inputUI():view==='review'?modelNotice()+reviewUI():view==='proof'?proofUI():editUI()}`}
- <div class="bar muted"><span>© 2026 Tim Cheung · MIT License</span>${btn('规则初筛，发布前请人工核验 '+I('circle-help'),'help()','muted')}</div></div>`
+ <div class="bar muted"><span>© 2026 Tim Cheung · MITNC-1.0</span>${btn('规则初筛，发布前请人工核验 '+I('circle-help'),'help()','muted')}</div></div>`
  if(view==='models')mountModels()
  for(const el of main.querySelectorAll('.materialTabs button,.cHead .seg button,.flow button'))el.setAttribute('aria-pressed',el.classList.contains('on'))
  for(const el of main.querySelectorAll('.rail button'))el.dataset.tip=el.title
@@ -265,7 +265,7 @@ function help(){
  dialog('审查说明',`<div class="stack"><p>默认本地处理。测试连接会调用厂商接口。选用模型后，经确认才向该厂商发送正文、类别、片段及适用规则。密钥仅暂存在页面内存中，由工作台主机服务转发。刷新后清空。使用模型须遵守企业数据政策，报告请妥善保管。</p>
  <h3>图片和包装</h3><p>主机 OCR 识别中英文，画框按文字行或模型估计区域定位。视觉模式会发送逐页渲染图和 OCR 片段，可能包含图片中的全部机密信息。请检查重叠切片、脚注和漏识字。脸部、商标、图形及包装标识均需人工复核。</p><h3>自动检查范围</h3><p>按标点拆分片段，由本地关键词和模式匹配召回主题，再用 Playbook 判断。仅匹配到的主题进入明细。机器无法独立验证检测报告、隐含语义或注册状态，可能漏报或误报。所有结果供人工复核。</p>
  <p>产品和包装另填清单。产品属性变动请重新选择并审查，清单事实不会跨片段覆盖宣称。事实变更后请重新确认当前片段。规则中“未知”不能自动豁免。</p>
- <h3>版本提醒</h3>${book.watch.map(w=>'<p>'+w.effective_from+'　'+book.sources[w.source].title+'　'+w.note+'</p>').join('')}<p>主机版可在规则管理配置法规监测。到达对应实施日后须专项复核。</p><hr><p class="muted">© 2026 Tim Cheung · Released under the MIT License.</p></div>`)
+ <h3>版本提醒</h3>${book.watch.map(w=>'<p>'+w.effective_from+'　'+book.sources[w.source].title+'　'+w.note+'</p>').join('')}<p>主机版可在规则管理配置法规监测。到达对应实施日后须专项复核。</p><hr><p class="muted">© 2026 Tim Cheung · MIT + NO CLAUDE License (MITNC-1.0).</p></div>`)
 }
 document.addEventListener('keydown',e=>{if(!modal.open&&view==='input'&&e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();start()}})
 window.addEventListener('beforeunload',e=>{

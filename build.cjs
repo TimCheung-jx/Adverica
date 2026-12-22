@@ -8,5 +8,5 @@ const html=`<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="
 <body class="C"><main></main><dialog></dialog><div id="notice" role="status"></div><div id="paper" class="report"></div>
 <script>${lib}</script>
 <script>${js.replaceAll('</script','<\\/script')}</script></body></html>
-<!--Copyright (c) 2026 Tim Cheung · MIT License\n${read('LICENSE-lucide')}\n${read('LICENSE-fflate')}-->`
+<!--Copyright (c) 2026 Tim Cheung · MIT + NO CLAUDE License (MITNC-1.0)\n${read('LICENSE-lucide')}\n${read('LICENSE-fflate')}-->`
 fs.writeFileSync('明鉴-广告审查工作台.html',html)

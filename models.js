@@ -51,7 +51,7 @@ function modelPage(){
   return `<article id="model-${i}" class="provider panel stack ${active?'chosen':''}">
   <div class="bar"><div class="row"><h2>${p.name}</h2><span class="dbTag">${active?'审查模型':p.custom?'OpenAI 兼容':'模型官方'}</span></div>
   <div class="row">${p.site?`<a href="${p.site}" target="_blank" rel="noopener noreferrer">去官网 ${I('arrow-up-right')}</a>`:''}${icon('sliders-horizontal',`modelSettings(${i})`,p.name+' 设置')}</div></div>
-  <div class="row"><select class="grow" aria-label="${p.name} 模型" onchange="changeModel(${i},this.value)">${choices.map(x=>`<option ${s.model===x?'selected':''}>${esc(x)}</option>`).join('')}</select><span class="muted">${p.protocol==='anthropic'?'Messages API':'Chat Completions'}</span></div>
+  <div class="row"><select class="grow" aria-label="${p.name} 模型" onchange="changeModel(${i},this.value)">${choices.map(x=>`<option ${s.model===x?'selected':''}>${esc(x)}</option>`).join('')}</select><span class="muted">Chat Completions</span></div>
   ${p.custom?`<small class="clip" style="margin:-4px 0 0">${esc(s.baseUrl||'点击右上角设置按钮填写 Base URL（支持 Ollama / vLLM / 代理）')}</small>`:''}
   <div class="row access"><label class="secret grow">${I('key-round')}<input type="password" aria-label="${p.name} API Key" placeholder="输入 API Key" autocomplete="new-password" maxlength="1024" spellcheck="false" ${hosted?'':'disabled'} oninput="keyEdit(${i},this.value)"></label>
   ${btn(I('rotate-cw')+' 测试连接',`testConnection(${i})`,'outline probe')}</div>

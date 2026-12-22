@@ -78,18 +78,6 @@
     ]
   },
   {
-    "id": "anthropic",
-    "name": "Anthropic Claude",
-    "protocol": "anthropic",
-    "url": "https://api.anthropic.com/v1/messages",
-    "site": "https://docs.anthropic.com/",
-    "models": [
-      "claude-sonnet-4-5",
-      "claude-opus-4-1",
-      "claude-3-7-sonnet-latest"
-    ]
-  },
-  {
     "id": "gemini",
     "name": "Google Gemini",
     "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",

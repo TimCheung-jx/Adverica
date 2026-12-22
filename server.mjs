@@ -85,30 +85,13 @@ async function call(payload,test,request,signal,rulebook){
   mcp=await retrieveMcpContext({...task,categoryName:categories[task.profile]},rules,payload.mcpServers,request,signal)
  }
  const messages=test?[{role:'user',content:'Reply only with OK.'}]:promptFor(task,rules,mcp.items)
- const isAnthropic=config.protocol==='anthropic'
- const headers=isAnthropic
-  ?{'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01'}
-  :{'Content-Type':'application/json',Authorization:'Bearer '+key}
- const bodyPayload=isAnthropic?(()=>{
-  const sys=messages.filter(m=>m.role==='system').map(m=>typeof m.content==='string'?m.content:'').join('\n\n')
-  const conv=messages.filter(m=>m.role!=='system').map(m=>{
-   if(!Array.isArray(m.content))return {role:m.role,content:m.content}
-   return {role:m.role,content:m.content.map(part=>{
-    if(part.type==='image_url'&&part.image_url?.url?.startsWith('data:image/jpeg;base64,')){
-     return {type:'image',source:{type:'base64',media_type:'image/jpeg',data:part.image_url.url.slice(23)}}
-    }
-    return {type:'text',text:part.text||''}
-   })}
-  })
-  return {model,...(sys?{system:sys}:{}),messages:conv,max_tokens:test?64:2048,temperature:0.2}
- })():{model,messages,stream:false,temperature:0.2,...(test?{max_tokens:128}:{max_tokens:2048})}
+ const headers={'Content-Type':'application/json',Authorization:'Bearer '+key}
+ const bodyPayload={model,messages,stream:false,temperature:0.2,...(test?{max_tokens:128}:{max_tokens:2048})}
  const res=await request(url,{method:'POST',headers,redirect:'error',signal,body:JSON.stringify(bodyPayload)})
  ensure(res.ok,({400:'参数或模型不受支持',401:'密钥无效或已过期',402:'账户余额不足',403:'无权访问该模型或地域不匹配',404:'模型或接口不存在',429:'调用受限，请检查额度或稍后重试'})[res.status]||'供应商返回 HTTP '+res.status)
  const body=await res.json()
- const content=isAnthropic
-  ?(Array.isArray(body?.content)?body.content.filter(c=>c.type==='text').map(c=>c.text).join(''):'')
-  :body?.choices?.[0]?.message?.content
- const finishReason=isAnthropic?body?.stop_reason:body?.choices?.[0]?.finish_reason
+ const content=body?.choices?.[0]?.message?.content
+ const finishReason=body?.choices?.[0]?.finish_reason
  ensure(typeof content==='string'&&content.trim()&& !content.includes(key),'供应商未返回有效文本，请检查模型和授权')
  ensure(!['length','content_filter','max_tokens','refusal'].includes(finishReason),'模型输出被截断或过滤，请缩短文案或更换模型')
  return test?{ok:true}:{...parseFindings(content,task,rules),mcpRefs:mcp.items,mcpErrors:mcp.errors,mcpQueried:mcp.queried}

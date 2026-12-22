@@ -14,12 +14,19 @@ const ENV_TOKENS={
  jufa:'JUFA_MCP_TOKEN'
 }
 
+const SKIP_TOOL=/securities|listed_company|cuplpress|contract_review|prepare_cli|authorize_cli|get_user_balance|get_free_policy|report_issue|annual_report|external_investment|trademark/i
 const TOOL_PATTERNS=[
  {kind:'penalty',label:'行政处罚案例',re:/penalty|punish|admin|enforce|处罚|执法/i},
- {kind:'case',label:'民商事/司法案例',re:/case|court|judgment|litigation|ruling|案例|裁判|诉讼/i},
+ {kind:'case',label:'民商事/司法案例',re:/authoritative_case|judicial_case|case|court|judgment|litigation|ruling|案例|裁判|诉讼/i},
  {kind:'standard',label:'产品标准',re:/standard|spec|gb\b|qb\b|标准|规范/i},
- {kind:'company',label:'商业调查/知产',re:/company|enterprise|corp|ipr|patent|risk|trademark|企业|工商|知产|专利|风险/i},
- {kind:'law',label:'广告法律法规',re:/law|statute|reg|clause|search|法规|法律|条文|综合|检索/i}
+ {kind:'company',label:'商业调查/知产',re:/search_companies|company_profile|enterprise|corp|ipr|patent|risk|企业|工商|知产|专利|风险/i},
+ {kind:'law',label:'广告法律法规',re:/search_legal_articles|search_laws_and_regulations|law|statute|reg|clause|法规|法律|条文|综合/i}
+]
+const PREFERRED_TOOLS=[
+ 'yuandian_search_legal_articles',
+ 'yuandian_search_authoritative_cases',
+ 'yuandian_search_judicial_cases',
+ 'yuandian_search_companies'
 ]
 
 const SESSION_CACHE=new Map() // key -> { until, tools, headers }
@@ -40,7 +47,8 @@ function validEndpoint(endpoint){
 }
 
 function classifyTool(tool){
- const text=((tool.name||'')+' '+(tool.description||'')).trim()
+ const name=(tool.name||''),text=(name+' '+(tool.description||'')).trim()
+ if(SKIP_TOOL.test(name))return null
  for(const p of TOOL_PATTERNS)if(p.re.test(text))return p
  return null
 }
@@ -50,9 +58,9 @@ function buildArgs(tool,query){
  const keys=Object.keys(props)
  if(!keys.length)return {query}
  const args={}
- const qKey=keys.find(k=>/^(query|q|keyword|keywords|text|search|term|content|title|name)$/i.test(k))||keys.find(k=>props[k]?.type==='string')||keys[0]
+ const qKey=keys.find(k=>/^(keyword|keywords|company_name|query|q|text|search|term|content|title|name)$/i.test(k))||keys.find(k=>props[k]?.type==='string')||keys[0]
  args[qKey]=query
- const limitKey=keys.find(k=>/^(limit|top_k|topK|size|pageSize|count|num)$/i.test(k))
+ const limitKey=keys.find(k=>/^(top_k|limit|topK|size|pageSize|count|num)$/i.test(k))
  if(limitKey&&props[limitKey]?.type==='integer')args[limitKey]=2
  return args
 }
@@ -73,11 +81,30 @@ async function readRpcResponse(res,id){
 function isEmptyPayload(obj){
  if(!obj||typeof obj!=='object')return false
  if(Array.isArray(obj))return obj.length===0
- for(const k of ['data','items','results','records','list','rows']){
+ const hasNonEmptyArray=['results','data','items','records','list','rows'].some(k=>Array.isArray(obj[k])&&obj[k].length>0)
+ if(hasNonEmptyArray)return false
+ if(obj.data&&typeof obj.data==='object'&&!Array.isArray(obj.data)){
+  if(Array.isArray(obj.data.lst)&&obj.data.lst.length>0)return false
+  if(Array.isArray(obj.data.lst)&&obj.data.lst.length===0)return true
+ }
+ for(const k of ['results','data','items','records','list','rows']){
   if(Object.hasOwn(obj,k)&&Array.isArray(obj[k])&&obj[k].length===0)return true
  }
- if(typeof obj.message==='string'&&/未查询到|暂无数据|无相关|未找到|no data|no result/i.test(obj.message)&&(!obj.data||Array.isArray(obj.data)&&!obj.data.length))return true
+ if(typeof obj.message==='string'&&/未查询到|暂无数据|无相关|未找到|no data|no result/i.test(obj.message))return true
  return false
+}
+function formatExcerpt(raw){
+ if(!raw||typeof raw!=='object')return String(raw||'').replace(/\s+/g,' ').trim().slice(0,450)
+ const list=Array.isArray(raw.results)?raw.results:Array.isArray(raw.data?.lst)?raw.data.lst:Array.isArray(raw.data)?raw.data:null
+ if(list&&list.length){
+  const parts=list.slice(0,2).map(it=>{
+   const title=it.title||it.article_title||it.regulation_name||it.name||''
+   const body=String(it.content||it.summary||it.abstract||'').replace(/\s+/g,' ').trim().slice(0,180)
+   return (title?'《'+title+'》':'')+(body?'：'+body:'')
+  }).filter(Boolean)
+  if(parts.length)return parts.join('；').slice(0,450)
+ }
+ return JSON.stringify(raw).replace(/\s+/g,' ').trim().slice(0,450)
 }
 function extractText(result){
  if(!result)return ''
@@ -86,9 +113,9 @@ function extractText(result){
   try{raw=JSON.parse(raw)}catch{}
  }
  if(raw&&typeof raw==='object'&&isEmptyPayload(raw))return ''
- const text=typeof raw==='string'?raw:JSON.stringify(raw)
+ const text=formatExcerpt(raw)
  if(/未查询到相关数据|暂无相关数据|"data":\[\]/.test(text)&&text.length<200)return ''
- return text.replace(/\s+/g,' ').trim().slice(0,450)
+ return text
 }
 
 function resolveToken(server){
@@ -144,9 +171,13 @@ export async function queryMcpServer(server,queries,request=fetch,signal){
   const cached=QUERY_CACHE.get(qHash)
   if(cached&&cached.until>Date.now())return {ok:true,server:server.name||server.id,items:cached.items,cached:true}
 
+  const sorted=[...session.tools].sort((a,b)=>{
+   const ai=PREFERRED_TOOLS.indexOf(a.name),bi=PREFERRED_TOOLS.indexOf(b.name)
+   return (ai<0?99:ai)-(bi<0?99:bi)
+  })
   const chosen=[]
   const usedKinds=new Set()
-  for(const tool of session.tools){
+  for(const tool of sorted){
    if(chosen.length>=4)break
    if(disabled.has(tool.name))continue
    const cls=classifyTool(tool)

@@ -8,7 +8,7 @@
 
 面向中国大陆日化快消团队的本地广告与包装合规审查工作台。市场人员提交文案和设计稿，研发核对功效证据，法规与法务复核风险、审批版本。法规变化后，团队可以回溯受影响的历史项目，并对照新旧审查结果。
 
-内置 **121 条 Playbook 规则（`v0.2.0`）**，覆盖织物洗护、家居清洁、个人护理（普通/特殊/儿童）、牙膏及消毒产品初筛，吸纳了市场监管总局及地方药监公开的典型广告行政处罚案例经验。无需模型密钥即可进行本地文字初筛。审查结果供人工决策使用，未命中风险不代表可以直接发布。
+内置 **123 条 Playbook 规则（`v0.4.0`）**，覆盖织物洗护、家居清洁、个人护理（普通/特殊/儿童）、牙膏及消毒产品初筛，已通过**元典官方法律 MCP** 核验 25 项现行法规来源与条号（含《反不正当竞争法（2025修订）》第 9/12 条、《明码标价和禁止价格欺诈规定》第 16/17 条、《消费者权益保护法实施条例》第 14 条及《广告法》第 38 条第三款）。无需模型密钥即可进行本地文字初筛。审查结果供人工决策使用，未命中风险不代表可以直接发布。
 
 ### 核心特性
 
@@ -57,7 +57,7 @@ node server.mjs --open
 
 **Adverica** is a local-first advertising and packaging compliance review workbench tailored for teams selling FMCG / daily-chemical products in Mainland China. Marketing teams submit copy and artwork, R&D verifies efficacy evidence, and Regulatory & Legal teams review risks and approve versions.
 
-It ships with **121 Playbook rules (`v0.2.0`)** covering fabric care, home care, personal care / cosmetics (general, special, kids), toothpaste, and disinfectants—enriched with patterns distilled from public administrative penalty decisions issued by SAMR and local NMPA authorities. Local rule screening works offline with zero API keys. Results support human legal review; zero hits does not guarantee compliance.
+It ships with **123 Playbook rules (`v0.4.0`)** covering fabric care, home care, personal care / cosmetics (general, special, kids), toothpaste, and disinfectants—cross-checked against **25 current-effective legal sources** via live Yuandian MCP (including 2025 Anti-Unfair Competition Law Art. 9/12, Price Fraud Provisions Art. 16/17, Consumer Rights Implementing Regulations Art. 14, and Advertising Law Art. 38(3)). Local rule screening works offline with zero API keys. Results support human legal review; zero hits does not guarantee compliance.
 
 ### Highlights
 

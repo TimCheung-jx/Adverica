@@ -1,7 +1,7 @@
 {
   "id": "CN-FMCG",
-  "version": "0.2.0",
-  "as_of": "2026-12-20",
+  "version": "0.4.0",
+  "as_of": "2026-12-22",
   "jurisdiction": "中国大陆",
   "status": "draft_for_legal_review",
   "purpose": "上市前内部风险筛查。级别代表工作流动作，不能直接认定违法或批准发布。",
@@ -93,6 +93,18 @@
     "hair2": {
       "url": "https://scjgj.gz.gov.cn/zmhd/cjwt/pthzpba/content/post_10607886.html",
       "title": "广州市市场监管局普通化妆品备案问答（九十六期）"
+    },
+    "price": {
+      "title": "明码标价和禁止价格欺诈规定",
+      "url": "https://www.samr.gov.cn/"
+    },
+    "cos_label": {
+      "title": "化妆品标签管理办法",
+      "url": "https://www.nmpa.gov.cn/xxgk/fgwj/xzhgfxwj/20210603171933181.html"
+    },
+    "consumer": {
+      "title": "中华人民共和国消费者权益保护法实施条例",
+      "url": "https://www.gov.cn/zhengce/content/202403/content_6940158.htm"
     }
   },
   "watch": [
@@ -460,9 +472,12 @@
       "unit": "claim",
       "topic": "quantified",
       "hints": [
-        "倍",
+        "翻倍",
+        "72小时",
         "小时",
-        "百分比"
+        "百分比",
+        "7天见效",
+        "28天淡斑"
       ],
       "when": [
         []
@@ -632,7 +647,10 @@
       "topic": "disparage",
       "hints": [
         "竞品都是",
-        "别家有毒"
+        "别家有毒",
+        "同行都是垃圾",
+        "同行有毒",
+        "吊打竞品"
       ],
       "when": [
         [
@@ -651,6 +669,10 @@
         {
           "source": "ad",
           "clause": "13"
+        },
+        {
+          "source": "au",
+          "clause": "12"
         }
       ],
       "evidence": [
@@ -682,7 +704,10 @@
         "活血",
         "化瘀",
         "预防流感",
-        "预防手足口"
+        "预防手足口",
+        "修复牙釉质",
+        "牙釉质修复",
+        "新型冠状病毒灭活"
       ],
       "when": [
         [
@@ -766,12 +791,13 @@
       "unit": "claim",
       "topic": "endorsement",
       "hints": [
-        "小朋友推荐"
+        "小朋友推荐",
+        "小孩亲测",
+        "儿童代言"
       ],
       "when": [
         [
-          "属于广告",
-          "构成广告代言"
+          "涉及未满十周岁代言人"
         ]
       ],
       "exempt_if": [],
@@ -932,8 +958,9 @@
       "unit": "claim",
       "topic": "footnote",
       "hints": [
-        "*",
-        "注"
+        "※",
+        "注：",
+        "角标"
       ],
       "when": [
         []
@@ -1297,7 +1324,8 @@
       "topic": "disinfection",
       "hints": [
         "杀菌消毒",
-        "灭活病毒"
+        "灭活病毒",
+        "冠状病毒灭活"
       ],
       "when": [
         [
@@ -1306,7 +1334,11 @@
         ]
       ],
       "exempt_if": [],
-      "satisfied_if": [],
+      "satisfied_if": [
+        [
+          "已确认具备消毒产品卫生安全评价且按消毒产品合规宣传"
+        ]
+      ],
       "action": "BLOCK",
       "basis": "screen",
       "references": [
@@ -2178,7 +2210,11 @@
         ]
       ],
       "exempt_if": [],
-      "satisfied_if": [],
+      "satisfied_if": [
+        [
+          "已确认属安全警示禁止混用表述而非鼓励混用"
+        ]
+      ],
       "action": "BLOCK",
       "basis": "policy",
       "references": [
@@ -2391,7 +2427,11 @@
         ]
       ],
       "exempt_if": [],
-      "satisfied_if": [],
+      "satisfied_if": [
+        [
+          "已删除促进生发或调节激素宣称（按药品管理除外）"
+        ]
+      ],
       "action": "BLOCK",
       "basis": "screen",
       "references": [
@@ -2789,7 +2829,13 @@
       "hints": [
         "无硅油",
         "零添加",
-        "纯植物"
+        "纯植物",
+        "0防腐剂",
+        "无激素",
+        "无酒精",
+        "无荧光剂",
+        "无重金属",
+        "不含香精"
       ],
       "when": [
         []
@@ -4567,7 +4613,14 @@
         "医生推荐",
         "金奖",
         "黑科技",
-        "国家级科研"
+        "国家级科研",
+        "FDA认证",
+        "ECOCERT",
+        "有机认证",
+        "SGS认证",
+        "ISO认证",
+        "欧盟认证",
+        "皮肤科专家推荐"
       ],
       "when": [
         []
@@ -4587,7 +4640,7 @@
         },
         {
           "source": "au",
-          "clause": "8"
+          "clause": "9"
         }
       ],
       "evidence": [
@@ -4630,12 +4683,20 @@
       "basis": "screen",
       "references": [
         {
+          "source": "price",
+          "clause": "16及17"
+        },
+        {
           "source": "ad",
           "clause": "4及28"
         },
         {
           "source": "au",
-          "clause": "8"
+          "clause": "9"
+        },
+        {
+          "source": "consumer",
+          "clause": "14"
         }
       ],
       "evidence": [
@@ -4663,7 +4724,10 @@
         "好评率",
         "刷单",
         "水军",
-        "使用前后"
+        "使用前后",
+        "使用前",
+        "使用后",
+        "光洁如新"
       ],
       "when": [
         []
@@ -4679,11 +4743,15 @@
       "references": [
         {
           "source": "au",
-          "clause": "8"
+          "clause": "9"
         },
         {
           "source": "ad",
           "clause": "28"
+        },
+        {
+          "source": "consumer",
+          "clause": "14"
         }
       ],
       "evidence": [
@@ -4708,7 +4776,11 @@
         "干细胞",
         "外泌体",
         "细胞级再生",
-        "换肤"
+        "换肤",
+        "医美级",
+        "医美修复",
+        "医院同款",
+        "院线级"
       ],
       "when": [
         []
@@ -4735,6 +4807,105 @@
         "配方备案成分表及宣称画面"
       ],
       "remedy": "彻底删除药妆、医学护肤、医用级、械字号、干细胞、外泌体及细胞级再生等宣称（参考多地药监与市监高频处罚决定书）"
+    },
+    {
+      "id": "G023",
+      "name": "绝对功效承诺与无效退款保障",
+      "categories": [
+        "F",
+        "H",
+        "C",
+        "T",
+        "D",
+        "U"
+      ],
+      "unit": "claim",
+      "topic": "efficacy_guarantee",
+      "hints": [
+        "假一赔十",
+        "无效退款",
+        "无效全额退款",
+        "包有效",
+        "保证效果",
+        "7天见效"
+      ],
+      "when": [
+        []
+      ],
+      "exempt_if": [
+        [
+          "仅陈述依法承担的三包或退换货售后承诺"
+        ]
+      ],
+      "satisfied_if": [
+        [
+          "未作绝对化效果保证且赔付规则真实可兑现"
+        ]
+      ],
+      "action": "REVIEW",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "ad",
+          "clause": "4及28"
+        },
+        {
+          "source": "au",
+          "clause": "9"
+        },
+        {
+          "source": "consumer",
+          "clause": "14"
+        }
+      ],
+      "evidence": [
+        "售后赔付细则",
+        "适用条件说明"
+      ],
+      "remedy": "避免对使用效果作绝对保证（如包有效、7天必见效）；赔付承诺须明确条件与边界，避免引人误解"
+    },
+    {
+      "id": "G024",
+      "name": "代言人虚假广告处罚未满三年禁令",
+      "categories": [
+        "F",
+        "H",
+        "C",
+        "T",
+        "D",
+        "U"
+      ],
+      "unit": "claim",
+      "topic": "endorsement",
+      "hints": [
+        "代言",
+        "明星推荐",
+        "网红代言"
+      ],
+      "when": [
+        [
+          "涉及具名广告代言人"
+        ]
+      ],
+      "exempt_if": [],
+      "satisfied_if": [
+        [
+          "已核查代言人近三年无虚假广告推荐证明受罚记录"
+        ]
+      ],
+      "action": "PROOF",
+      "basis": "direct",
+      "references": [
+        {
+          "source": "ad",
+          "clause": "38(3)"
+        }
+      ],
+      "evidence": [
+        "代言人合规背景核查记录",
+        "信用公示查询截图"
+      ],
+      "remedy": "核查代言人近三年是否因虚假广告作推荐、证明受到行政处罚；受罚未满三年不得聘用为代言人（《广告法》第三十八条第三款）"
     }
   ],
   "example": {

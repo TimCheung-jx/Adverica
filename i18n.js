@@ -384,7 +384,9 @@ const EN_DICT={
  '虚构荣誉与权威科研背书':'Fabricated Honors & Authority Endorsements',
  '价格比较与促销逼单合规':'Price Comparison & Promo Urgency Rules',
  '使用前后对比与虚假评价风险':'Before/After Photos & Fake Reviews Risk',
- '禁限用医疗概念（药妆/干细胞/外泌体）':'Banned Medical Concepts (Cosmeceutical / Stem Cell / Exosome)'
+ '禁限用医疗概念（药妆/干细胞/外泌体）':'Banned Medical Concepts (Cosmeceutical / Stem Cell / Exosome)',
+ '绝对功效承诺与无效退款保障':'Absolute Efficacy Guarantees & Refund Promises',
+ '代言人虚假广告处罚未满三年禁令':'3-Year Ban on Penalized False-Ad Endorsers'
 }
 const EN_SOURCES=[
  ['北京市化妆品审评检查中心第二十九期问答（引述牙膏备案资料管理规定及2023年第124号公告）','Beijing NMPA Q&A #29 (Toothpaste Filing Rules & Announcement 2023/124)'],
@@ -408,7 +410,10 @@ const EN_SOURCES=[
  ['牙膏 安全通用技术要求解读','Toothpaste General Safety Tech Requirements Guide'],
  ['牙膏分类目录政策解读','Toothpaste Classification Catalog Guide'],
  ['牙膏监督管理办法','Toothpaste Supervision Measures'],
- ['消毒管理办法','Disinfection Administration Measures']
+ ['消毒管理办法','Disinfection Administration Measures'],
+ ['明码标价和禁止价格欺诈规定','Provisions on Clear Pricing & Prohibiting Price Fraud'],
+ ['化妆品标签管理办法','Cosmetic Labeling Administration Measures'],
+ ['中华人民共和国消费者权益保护法实施条例','Implementing Regulations of the Consumer Rights Protection Law']
 ]
 const EN_PATTERNS=[
  [/^(\d+) \/ 6000$/,'$1 / 6000'],

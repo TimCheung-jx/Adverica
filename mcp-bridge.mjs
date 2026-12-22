@@ -90,7 +90,7 @@ function isEmptyPayload(obj){
  for(const k of ['results','data','items','records','list','rows']){
   if(Object.hasOwn(obj,k)&&Array.isArray(obj[k])&&obj[k].length===0)return true
  }
- if(typeof obj.message==='string'&&/未查询到|暂无数据|无相关|未找到|no data|no result/i.test(obj.message))return true
+ if(typeof obj.message==='string'&&/未查询到|未检索到|暂无数据|无相关|未找到|no data|no result/i.test(obj.message))return true
  return false
 }
 function formatExcerpt(raw){

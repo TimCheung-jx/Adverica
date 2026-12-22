@@ -10,18 +10,22 @@ const suppliers=[
   info:'核对企业登记信息、经营风险与知识产权归属。',ref:'QCC_API_KEY',
   services:['unified','company','risk','ipr'].map((key,i)=>[['统一入口','企业基座','风控大脑','知产引擎'][i],'https://agent.qcc.com/mcp/'+key+'/stream',[i?'API Key':'OAuth']])},
  {id:'qixin',name:'启信宝',group:'商业调查',docs:'https://www.qixin.com/',ref:'QIXIN_API_KEY',
-  info:'预留企业主体、工商信息和股权关系核查。',services:[]},
+  info:'预留企业主体、工商信息和股权关系核查。',
+  services:[['启信慧眼综合 MCP','https://mcp.qixin.com/mcp',['Bearer Token','API Key']]]},
  {id:'yuandian',name:'元典（华宇元典）',group:'法律数据库',docs:'https://open.chineselaw.com/',ref:'YUANDIAN_MCP_TOKEN',
   info:'提供法律法规、案例文书、企业信息、证券合规、幻觉校验等 5 类 MCP 服务，已接入 Kimi 等产品。',
   services:[['综合法律 MCP','https://open.chineselaw.com/mcp',['Bearer Token']]]},
- {id:'lawyee',name:'法意（北大法意）',group:'法律数据库',docs:'',ref:'LAWYEE_MCP_TOKEN',
+ {id:'lawyee',name:'法意（北大法意）',group:'法律数据库',docs:'https://www.lawyee.com/',ref:'LAWYEE_MCP_TOKEN',
   info:'又称“中国法律资源库”，提供法规、法院案例、行政执法案例、检察文书等 21 项法律服务。',services:[]},
- {id:'deli',name:'得理（得理法搜）',group:'法律数据库',docs:'',ref:'DELI_MCP_TOKEN',
-  info:'提供法规检索、类案检索，已上架腾讯 WorkBuddy、千问办公。',services:[]},
- {id:'fayan',name:'法研（法研普惠）',group:'法律数据库',docs:'',ref:'FAYAN_MCP_TOKEN',
-  info:'提供法律法规检索，已入驻腾讯 WorkBuddy。',services:[]},
- {id:'jufa',name:'聚法案例',group:'法律数据库',docs:'',ref:'JUFA_MCP_TOKEN',
-  info:'提供司法案例、法律法规、检察文书、合同模板、招投标等数据。',services:[]}
+ {id:'deli',name:'得理（得理法搜）',group:'法律数据库',docs:'https://open.delilegal.com/',ref:'DELI_MCP_TOKEN',
+  info:'提供法规检索、类案检索，已上架腾讯 WorkBuddy、千问办公。',
+  services:[['综合法律 MCP','https://platform.delilegal.com/api/v1/mcp',['Bearer Token']]]},
+ {id:'fayan',name:'法研（法研普惠）',group:'法律数据库',docs:'https://www.fyopen.com/',ref:'FAYAN_MCP_TOKEN',
+  info:'提供法律法规检索，已入驻腾讯 WorkBuddy。',
+  services:[['法律法规检索 MCP','https://api.cjbdi.com:8443/354347/mcp_law_service',['Bearer Token','API Key']]]},
+ {id:'jufa',name:'聚法案例',group:'法律数据库',docs:'https://www.jufaai.com/agent',ref:'JUFA_MCP_TOKEN',
+  info:'提供司法案例、法律法规、检察文书、合同模板、招投标等数据。',
+  services:[['law','法律法规'],['case','司法案例'],['penalty','行政处罚'],['company','企业信息'],['patent','专利信息'],['trademark','商标信息'],['dishonest','失信信息'],['court','开庭公告'],['jcws','检察文书'],['contract','合同模板'],['tender','招投标'],['auction','司法拍卖']].map(([key,label])=>[label,'https://www.jufaai.com/mcp/'+key,['Bearer Token']])}
 ]
 const MCP_PREFS_KEY='mingjian-mcp-prefs'
 const connections=new Map()

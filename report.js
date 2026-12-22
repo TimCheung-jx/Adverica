@@ -20,6 +20,8 @@ function humanStatus(s){
 }
 
 function reportLines(info=project){
+ const isEn=typeof lang!=='undefined'&&lang==='en'
+ const tr=s=>(isEn&&typeof translateString==='function')?translateString(s):s
  const lines=[],add=(text,level=0)=>lines.push({text,level})
  const {input,items}=run
  const high=items.filter(i=>i.status==='BLOCK').length
@@ -27,6 +29,90 @@ function reportLines(info=project){
  const reviewCnt=items.filter(i=>i.status==='REVIEW'||i.status==='TIP').length
  const docs=run.proofs?.docs||[]
  const sources=new Set()
+
+ if(isEn){
+  add(run.media?'Adverica · Ad & Packaging Compliance Review Memo':'Adverica · Ad Copy Compliance Review Memo',1)
+  add('Product: '+input.title+(info.brand?'  |  Brand: '+info.brand:'')+(info.sku?'  |  SKU: '+info.sku:''))
+  add('Category: '+tr(profiles[input.profile][0])+' (Mainland China)  |  Reviewed: '+run.time+'  |  Playbook: v'+(run.ruleVersion||book.version)+' ('+(run.ruleDate||book.as_of)+')')
+  add('Executive Summary: '+items.length+' claim(s) flagged — '+high+' BLOCK, '+proofCnt+' PROOF, '+reviewCnt+' REVIEW/TIP.'+(run.ai?' AI Model: '+run.ai.label+(run.ai.error?' (incomplete; local rules only)':' (analysis & summary complete'+(run.ai.mcpRefs?.length?'; '+run.ai.mcpRefs.length+' live MCP source(s) retrieved':'')+')')+'.':' Method: Local Playbook screening.'))
+  if(run.ai?.summary)add('AI Synthesis: '+run.ai.summary)
+  add('Disclaimer: Pre-launch compliance screening memo only; does not constitute formal legal advice. All findings require final human legal approval before release.')
+
+  add('1. Ad Content',2)
+  if(info.note)add('Version Note: '+info.note)
+  if(run.media){
+   add('Material: '+tr(formats[run.media.type])+'  |  File: '+run.media.name+' ('+run.media.tiles.length+' rendered preview(s))')
+   run.media.tiles.forEach((t,i)=>add(tileLabel(t,i)+': '+(t.lines.map(l=>l.text).join('; ')||'No text detected; verify original artwork.')))
+  }else{
+   add(input.text)
+  }
+  add('Attached Evidence: '+(docs.length?docs.length+' file(s) ('+docs.map(d=>d.name+' ['+(docTypes[d.type]||'Other')+']').join(', ')+')':'None uploaded yet.'))
+
+  add('2. Legal Risks',2)
+  if(!items.length){
+   add('No configured risk rules were triggered. Human review of implied claims and visual context is still required.')
+  }else{
+   for(const [i,it] of items.entries()){
+    const activeChecks=it.checks.filter(z=>z.id!=='G003'&&z.result!=='SKIP')
+    const primary=it.hits[0]||activeChecks[0]
+    add(pad(i+1)+'. "'+it.q+'" — '+tr(it.status==='BLOCK'?'高危必改':it.status==='PROOF'?'需补证':it.status==='REVIEW'?'待核验':'建议优化')+(it.decision?' ('+tr(it.decision)+')':''),2)
+    if(run.media)add('Location: '+locationText(it))
+    if(primary)add('Primary Risk: '+tr(primary.name)+' — '+primary.remedy)
+    if(it.ai?.reason)add('AI Analysis: '+it.ai.reason)
+    if(it.note)add('Reviewer Note: '+it.note)
+    for(const z of activeChecks)for(const ref of z.references||[])sources.add(ref.source)
+   }
+  }
+  for(const z of checks())for(const ref of z.references||[])sources.add(ref.source)
+
+  add('3. Penalty Cases',2)
+  const mcpCases=(run.ai?.mcpRefs||[]).filter(r=>r.kind==='penalty'||r.kind==='case')
+  const aiCases=run.ai?.cases||[]
+  const cases=matchedCases(items)
+  if(!mcpCases.length&&!aiCases.length&&!cases.length){
+   add('No directly matching public administrative penalty cases found.')
+  }else{
+   let num=1
+   for(const r of mcpCases)add((num++)+'. ['+r.server+' · '+r.label+'] '+r.excerpt)
+   for(const c of aiCases)add((num++)+'. '+c.title+(c.source?' ['+c.source+']':'')+': '+c.summary)
+   for(const c of cases)add((num++)+'. '+c.title+': '+c.detail)
+  }
+
+  add('4. Revision Suggestions',2)
+  if(run.ai?.suggestions?.length){
+   for(const [idx,sg] of run.ai.suggestions.entries())add((idx+1)+'. '+sg)
+  }
+  for(const [i,it] of items.entries()){
+   if(it.decision==='已忽略')add(pad(i+1)+'. "'+it.q+'": Ignored as false positive.')
+   else{
+    const target=(it.replacement??it.proposed??suggestion(it))
+    add(pad(i+1)+'. "'+it.q+'" -> '+(it.replacement!==null?'Accepted: ':'Suggested: ')+(target?'"'+target+'"':'[Delete]'))
+   }
+  }
+  add('Accepted Copy Draft: '+(revised(run)||'[All deleted]'))
+
+  add('5. Rules & Legal Basis',2)
+  const seenRule=new Set()
+  for(const list of [...items.map(it=>it.checks),checks()]){
+   for(const z of list){
+    if(z.id==='G003'||z.result==='SKIP'||seenRule.has(z.id))continue
+    seenRule.add(z.id)
+    const refs=(z.references||[]).map(({source,clause})=>{sources.add(source);return tr(book.sources[source].title)+' Art. '+String(clause).replace(/^第|条$/g,'')}).join('; ')
+    add('• '+z.id+' '+tr(z.name)+' ('+tr(labels[z.result])+' | '+tr(bases[z.basis])+'): '+(refs||'Internal policy'))
+   }
+  }
+  if(sources.size){
+   add('Official Sources:')
+   for(const k of sources)add('• '+tr(book.sources[k].title)+'  '+book.sources[k].url)
+  }
+  const mcpLawRefs=(run.ai?.mcpRefs||[]).filter(r=>r.kind!=='penalty'&&r.kind!=='case')
+  if(mcpLawRefs.length){
+   add('Live MCP References:')
+   for(const r of mcpLawRefs)add('• ['+r.server+' · '+r.label+'] '+r.excerpt)
+  }
+  add('This report is AI-generated for reference only and may contain errors.')
+  return lines
+ }
 
  add(run.media?'明鉴 Adverica · 广告与包装合规审查意见书':'明鉴 Adverica · 广告文案合规审查意见书',1)
  add('产品名称：'+input.title+(info.brand?'　｜　品牌：'+info.brand:'')+(info.sku?'　｜　SKU：'+info.sku:''))
@@ -237,6 +323,7 @@ function downloadWord(){
  const bytes=wordBytes(reportPages)
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}))
- a.download=run.input.title.replace(/[\\/:*?"<>|]/g,'_')+'-合规审查意见书.docx';a.click()
+ const isEn=typeof lang!=='undefined'&&lang==='en'
+ a.download=run.input.title.replace(/[\\/:*?"<>|]/g,'_')+(isEn?'-Compliance-Memo.docx':'-合规审查意见书.docx');a.click()
  setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }

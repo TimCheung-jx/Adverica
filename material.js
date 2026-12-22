@@ -91,23 +91,6 @@ async function startMaterial(){
   const media={file:materialFile,type:materialType,name:materialFile.name,tiles,failures:[]}
   const base=assembleMaterial({profile:draft.profile,title:draft.title.trim()||materialFile.name},media)
   if(controller.signal.aborted||!modal.open)return
-  if(provider>=0&&confirm('已完成主机 OCR。将 '+tiles.length+' 张渲染图（含全部可见信息）、识别文字、品类及规则发送给 '+modelLabel(provider)+'，逐图调用，可能计费。确认素材可外发？取消则仅保留本地结果。')){
-   let count=0
-   for(const [tile,t] of tiles.entries()){
-    $('#progress').textContent='视觉模型核验 '+(tile+1)+' / '+tiles.length+' · '+tileLabel(t,tile)
-    const task={ruleVersion:base.ruleVersion,profile:base.input.profile,text:'',pack:base.pack,image:t.image,segments:t.segments.map(({q,box},index)=>({index,q,box}))}
-    try{
-     const {findings}=await modelRequest(provider,task,controller.signal)
-     attachVision(base,tile,findings);count+=findings.length
-    }catch(e){
-     if(controller.signal.aborted)throw e
-     media.failures.push(tileLabel(t,tile)+'：'+e.message)
-     if(tile===0&&tiles.length>1){media.failures.push('首张调用失败，其余图未发送');break}
-    }
-   }
-   base.ai={label:modelLabel(provider),count,partial:media.failures.join('；')}
-  }
-  if(controller.signal.aborted)return
   if(base.pack&&base.facts['属于儿童产品']&&base.input.profile[0]==='C'){
    for(const it of base.items){
     if(/食品级|可食用/.test(it.q)&&!/不可食用|非食品级/.test(it.q)){
@@ -116,10 +99,56 @@ async function startMaterial(){
    }
   }
   base.items.sort((a,b)=>a.tile-b.tile||a.box[1]-b.box[1]||a.box[0]-b.box[0])
+  modal.removeEventListener('close',cancel);modal.close()
   finishReview(base);index=ri=0;summary=false;magnify=1;showBoxes=true;pageIndex=base.items[0]?.tile??0
   go('review')
- }catch(e){if(!controller.signal.aborted)toast(e.message||'无法读取物料')}
- finally{modal.removeEventListener('close',cancel);modal.close()}
+  if(provider>=0)runVisionInBackground(base,provider)
+ }catch(e){
+  if(!controller.signal.aborted)toast(e.message||'无法读取物料')
+  modal.removeEventListener('close',cancel);modal.close()
+ }
+}
+async function runVisionInBackground(base,provider){
+ cancelAiReview()
+ const controller=new AbortController()
+ aiController=controller
+ const started=Date.now(),label=modelLabel(provider),tiles=base.media.tiles,media=base.media
+ base.ai={label,pending:true,stageText:`视觉模型核验 0 / ${tiles.length}`,started}
+ if(run===base)draw()
+ aiTick=setInterval(()=>{
+  if(run!==base||!run.ai?.pending){stopAiTick();return}
+  const el=$('#aiElapsed')
+  if(el)el.textContent=aiElapsedText((Date.now()-started)/1000)
+ },1000)
+ let count=0
+ try{
+  for(const [tile,t] of tiles.entries()){
+   if(controller.signal.aborted||run!==base)return
+   base.ai.stageText=`视觉模型核验 ${tile+1} / ${tiles.length} · ${tileLabel(t,tile)}`
+   const stEl=$('#aiStage');if(stEl)stEl.textContent=base.ai.stageText
+   const task={ruleVersion:base.ruleVersion,profile:base.input.profile,text:'',pack:base.pack,image:t.image,segments:t.segments.map(({q,box},index)=>({index,q,box}))}
+   try{
+    const {findings}=await modelRequest(provider,task,controller.signal)
+    if(controller.signal.aborted||run!==base)return
+    attachVision(base,tile,findings);count+=findings.length
+    base.items.sort((a,b)=>a.tile-b.tile||a.box[1]-b.box[1]||a.box[0]-b.box[0])
+    if(run===base)draw()
+   }catch(e){
+    if(controller.signal.aborted||run!==base)return
+    media.failures.push(tileLabel(t,tile)+'：'+e.message)
+    if(tile===0&&tiles.length>1){media.failures.push('首张调用失败，其余图未发送');break}
+   }
+  }
+  stopAiTick()
+  const elapsed=((Date.now()-started)/1000).toFixed(1)
+  base.ai={label,count,elapsed,partial:media.failures.join('；')}
+  if(run===base){draw();toast('视觉模型核验完成（'+elapsed+'s）')}
+ }catch(e){
+  if(run!==base)return
+  stopAiTick()
+  base.ai={label,error:controller.signal.aborted?'已取消视觉核验，保留本地 OCR 结果':e.message}
+  draw()
+ }finally{stopAiTick();if(aiController===controller)aiController=null}
 }
 const riskColor={BLOCK:'#de3757',PROOF:'#c47902',REVIEW:'#5747e9',TIP:'#2877da',SATISFIED:'#11865e',EXEMPT:'#11865e'}
 function boxColor(it){return riskColor[it.status]||'#687286'}

@@ -1,10 +1,19 @@
-// 凭证只在当前页面内存中，禁止将其合并进 run、报告、localStorage 或 MCP 配置。
+// API Key 仅存内存或（用户勾选时）存入 macOS 系统钥匙串，禁止写入 localStorage、run、报告或导出文件。
 const MODEL_PREFS_KEY='mingjian-model-prefs'
 const hosted=location.protocol==='https:'||location.protocol==='http:'&&location.hostname==='127.0.0.1'
+let keychainReady=false
+async function secretApi(op,account,value){
+ if(!hosted)return null
+ try{
+  const res=await fetch('/api/secrets',{method:'POST',headers:{...teamHeaders(),'Content-Type':'application/json','X-Mingjian':'1'},body:JSON.stringify({op,account,value})})
+  if(!res.ok)return null
+  return await res.json()
+ }catch{return null}
+}
 const savedPrefs=(()=>{try{return JSON.parse(localStorage.getItem(MODEL_PREFS_KEY)||'{}')||{}}catch{return {}}})()
 const sessions=providers.map(p=>{
  const pref=savedPrefs.sessions?.[p.id]||{}
- return {model:typeof pref.model==='string'&&pref.model?pref.model:p.models[0],key:'',workspace:typeof pref.workspace==='string'?pref.workspace:'',baseUrl:typeof pref.baseUrl==='string'?pref.baseUrl:'',ok:false,busy:false,msg:''}
+ return {model:typeof pref.model==='string'&&pref.model?pref.model:p.models[0],key:'',workspace:typeof pref.workspace==='string'?pref.workspace:'',baseUrl:typeof pref.baseUrl==='string'?pref.baseUrl:'',ok:false,busy:false,msg:'',fromKeychain:false}
 })
 function saveModelPrefs(){
  try{
@@ -14,6 +23,19 @@ function saveModelPrefs(){
  }catch{}
 }
 let selectedProvider=-1
+async function hydrateKeychain(){
+ const st=await secretApi('status')
+ if(!st?.available)return
+ keychainReady=true
+ for(const [i,p] of providers.entries()){
+  if(sessions[i].key)continue
+  const res=await secretApi('get','llm:'+p.id)
+  if(res?.value){sessions[i].key=res.value;sessions[i].fromKeychain=true;sessions[i].msg='已从钥匙串载入'}
+ }
+ if(typeof hydrateMcpKeychain==='function')await hydrateMcpKeychain()
+ if(view==='models'||view==='mcp')draw()
+}
+if(hosted)setTimeout(hydrateKeychain,80)
 const modelLabel=i=>i<0?'本地规则':providers[i].name+' · '+sessions[i].model
 function useModel(i){
  if(i>=0&&(!sessions[i].ok||!hosted))return toast('请先测试当前模型')
@@ -66,8 +88,8 @@ function modelSettings(i){
  dialog(p.name+' · 接口设置',`<div class="stack">${p.custom?'<label>Base URL<input id="customBaseUrl" type="url" maxlength="300" value="'+esc(s.baseUrl)+'" placeholder="https://api.example.com/v1 或 http://127.0.0.1:11434/v1"></label><small>支持 OpenAI 兼容接口（如 Ollama、vLLM、LM Studio、企业网关、代理中转）。仅填写基础路径即可，会自动拼接 /chat/completions。</small>':`<small>供应商固定地址</small><p style="overflow-wrap:anywhere">${p.url}</p>`}
  <label>模型 ID<input id="customModel" maxlength="100" value="${esc(s.model)}"></label>
  ${p.id==='qwen'?'<label>北京业务空间 ID（选填）<input id="workspace" maxlength="62" value="'+esc(s.workspace)+'" placeholder="留空使用 DashScope 北京公共地址"></label><small>填写后使用该空间的 cn-beijing.maas.aliyuncs.com 域名。</small>':''}
- <p>非敏感设置（模型 ID、Base URL、业务空间 ID）会自动记住；API Key 仅保留在当前页面内存中。</p>
- <div class="bar">${btn('清除密钥',`resetSession(${i},{key:''});modal.close();draw()`,'outline')}${btn('保存设置',`saveModel(${i})`,'primary')}</div><p id="settingError" role="alert"></p></div>`)
+ <p>非敏感设置（模型 ID、Base URL、业务空间 ID）会自动记住；${keychainReady?'测试通过的 API Key 会安全保存至 macOS 系统钥匙串（加密存储），重启应用无需重填。':'API Key 仅保留在当前页面内存中。'}</p>
+ <div class="bar">${btn('清除密钥',`resetSession(${i},{key:'',fromKeychain:false});secretApi('delete','llm:${p.id}');modal.close();draw()`,'outline')}${btn('保存设置',`saveModel(${i})`,'primary')}</div><p id="settingError" role="alert"></p></div>`)
 }
 function saveModel(i){
  const p=providers[i],model=$('#customModel').value.trim(),workspace=$('#workspace')?.value.trim()||'',baseUrl=$('#customBaseUrl')?.value.trim()||''
@@ -102,7 +124,11 @@ async function testConnection(i){
   const data=await modelRequest(i)
   s.ok=data.ok===true
   s.msg=s.ok?'连接通过 · '+((Date.now()-start)/1000).toFixed(1)+' 秒':'响应无法识别'
-  if(s.ok){selectedProvider=i;toast('已自动设为默认审查模型 · '+modelLabel(i))}
+  if(s.ok){
+   selectedProvider=i
+   if(keychainReady)secretApi('set','llm:'+providers[i].id,s.key)
+   toast('已自动设为默认审查模型 · '+modelLabel(i)+(keychainReady?'（密钥已存钥匙串）':''))
+  }
  }catch(e){s.ok=false;s.msg=e.message}
  finally{s.busy=false;syncCard(i);if(s.ok)draw()}
 }
@@ -168,15 +194,24 @@ async function intelligentReview(result,i){
   return result
  }finally{stopAiTick();if(aiController===controller)aiController=null}
 }
+function showMcpDetails(){
+ const refs=run?.ai?.mcpRefs||[],errs=run?.ai?.mcpErrors||[]
+ const body=refs.length
+  ?refs.map(r=>`<details open><summary><b>${esc(r.server)}</b> · ${esc(r.label)} <span class="muted">(${esc(r.tool)})</span></summary><p><b>检索词：</b>${esc(r.query)}</p><p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(r.excerpt)}</p></details>`).join('')
+  :'<p>本次 MCP 未返回有效数据（可能返回了空结果 <code>data: []</code> 或无匹配条文）。</p>'
+ const errHtml=errs.length?`<hr><h3 style="margin-top:10px">连接/调用失败项</h3>${errs.map(e=>'<p class="late">'+esc(e)+'</p>').join('')}`:''
+ dialog('MCP 实时检索明细',body+errHtml)
+}
 function modelNotice(){
  if(!run.ai)return ''
  if(run.ai.pending){
   const sec=(Date.now()-(run.ai.started||Date.now()))/1000
-  const stage=run.ai.mcpCount?'检索 MCP 资料并生成法律总结':'后台语义分析并生成法律总结'
-  return `<div class="aiNotice live bar" role="status"><span class="aiSpin" aria-hidden="true"></span><span class="grow"><b>${esc(run.ai.label)}</b>　${stage}　<span class="muted" id="aiElapsed">${aiElapsedText(sec)}</span></span>${btn('取消','cancelAiReview()','outline')}<i class="aiBar" aria-hidden="true"></i></div>`
+  const stage=run.ai.stageText||(run.ai.mcpCount?'检索 MCP 资料并生成法律总结':'后台语义分析并生成法律总结')
+  return `<div class="aiNotice live bar" role="status"><span class="aiSpin" aria-hidden="true"></span><span class="grow"><b>${esc(run.ai.label)}</b>　<span id="aiStage">${esc(stage)}</span>　<span class="muted" id="aiElapsed">${aiElapsedText(sec)}</span></span>${btn('取消','cancelAiReview()','outline')}<i class="aiBar" aria-hidden="true"></i></div>`
  }
  if(run.ai.partial)return '<div class="aiNotice warn">'+esc(run.ai.label)+' · 未完成全图核验，已保留本地结果。'+esc(run.ai.partial)+'</div>'
  const mcpBadge=run.ai.mcpQueried?`　·　MCP 检索 ${run.ai.mcpRefs?.length||0} 条实时资料${run.ai.mcpErrors?.length?'（'+run.ai.mcpErrors.length+' 项失败）':''}`:'　·　未连接在线 MCP（仅引用本地规则库）'
+ const detailBtn=run.ai.mcpQueried?' '+btn('查看检索明细','showMcpDetails()','accent'):''
  const timeBadge=run.ai.elapsed?`　·　耗时 ${run.ai.elapsed}s`:''
- return `<div class="aiNotice ${run.ai.error?'warn':'done'}">${I('bot')} ${esc(run.ai.label)}　${run.ai.error?'仅本地结果 · '+esc(run.ai.error):'语义审查完成 · '+run.ai.count+' 个模型提示'+timeBadge+mcpBadge}</div>`
+ return `<div class="aiNotice bar ${run.ai.error?'warn':'done'}">${I('bot')}<span class="grow"> ${esc(run.ai.label)}　${run.ai.error?'仅本地结果 · '+esc(run.ai.error):'语义审查完成 · '+run.ai.count+' 个模型提示'+timeBadge+mcpBadge}</span>${detailBtn}</div>`
 }

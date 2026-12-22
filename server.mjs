@@ -4,6 +4,7 @@ import {teamService} from './team.mjs'
 import {archive,library} from './archive.mjs'
 import {ocr,imagePrompt} from './vision.mjs'
 import {retrieveMcpContext,testMcpServer} from './mcp-bridge.mjs'
+import {keychainAvailable,getKeychainSecret,setKeychainSecret,deleteKeychainSecret} from './keychain.mjs'
 import http from 'node:http'
 import {readFileSync} from 'node:fs'
 import {pathToFileURL} from 'node:url'
@@ -131,7 +132,7 @@ export function serve(request=fetch,archiveRoot=library,lan=null,localPort=0){
    res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(html);return
   }
   const local=req.url==='/api/archive'||req.url.startsWith('/api/archive/')
-  if(!local&&!['/api/test','/api/review','/api/ocr','/api/team','/api/sharing','/api/mcp-test'].includes(req.url)||req.method!=='POST')return reply(404,{})
+  if(!local&&!['/api/test','/api/review','/api/ocr','/api/team','/api/sharing','/api/mcp-test','/api/secrets'].includes(req.url)||req.method!=='POST')return reply(404,{})
   if(req.headers.origin!==(lan?'https://':'http://')+host||req.headers['content-type']!==(req.url==='/api/ocr'||local?'application/octet-stream':'application/json')||req.headers['x-mingjian']!=='1')return reply(403,{error:'仅接受本机工作台请求'})
   if(req.url==='/api/team')return team.api(req,reply,res,!!lan)
   let user
@@ -140,6 +141,19 @@ export function serve(request=fetch,archiveRoot=library,lan=null,localPort=0){
   if(req.url==='/api/sharing')return manager&&user.role==='管理员'?manager.manage(req,reply):reply(403,{error:'仅主机管理员可设置局域网'})
   if(local)return archive(req,res,reply,archiveRoot,user,team.access(req,user))
   if(req.url==='/api/ocr')return ocr(req,res,reply)
+  if(req.url==='/api/secrets'){
+   if(lan)return reply(403,{error:'仅本机支持访问系统钥匙串'})
+   try{
+    const parts=[];let total=0
+    for await(const part of req){total+=part.length;ensure(total<=8192,'请求过大');parts.push(part)}
+    const data=JSON.parse(Buffer.concat(parts).toString())
+    if(data.op==='status')return reply(200,{available:keychainAvailable()})
+    if(data.op==='get')return reply(200,{value:getKeychainSecret(data.account)})
+    if(data.op==='set'){setKeychainSecret(data.account,data.value);return reply(200,{ok:true})}
+    if(data.op==='delete'){deleteKeychainSecret(data.account);return reply(200,{ok:true})}
+    return reply(400,{error:'不支持的操作'})
+   }catch(e){return reply(400,{error:e.message||'钥匙串操作失败'})}
+  }
   if(req.url==='/api/mcp-test'){
    try{
     const parts=[];let total=0

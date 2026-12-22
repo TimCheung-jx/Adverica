@@ -22,13 +22,37 @@ const suppliers=[
  {id:'jufa',name:'聚法案例',group:'法律数据库',docs:'',ref:'JUFA_MCP_TOKEN',
   info:'提供司法案例、法律法规、检察文书、合同模板、招投标等数据。',services:[]}
 ]
+const MCP_PREFS_KEY='mingjian-mcp-prefs'
 const connections=new Map()
 let mcpGroup='全部'
+function saveMcpPrefs(){
+ try{
+  const list=suppliers.filter(s=>connections.has(s.id)).map(s=>{
+   const {token,connected,toolCount,toolNames,connectError,...safe}=connections.get(s.id)
+   return {id:s.id,name:s.name,group:s.group,custom:!!s.custom,...safe}
+  })
+  localStorage.setItem(MCP_PREFS_KEY,JSON.stringify(list))
+ }catch{}
+}
+async function hydrateMcpKeychain(){
+ try{
+  const list=JSON.parse(localStorage.getItem(MCP_PREFS_KEY)||'[]')
+  if(!Array.isArray(list))return
+  for(const p of list){
+   if(!p?.id||!p.endpoint)continue
+   let s=suppliers.find(x=>x.id===p.id)
+   if(!s&&p.custom){s={id:p.id,name:p.name||p.id,group:p.group||'法律数据库',custom:true,info:'自定义远程 MCP 服务。',services:[]};suppliers.push(s)}
+   if(!s)continue
+   const res=await secretApi('get','mcp:'+p.id)
+   connections.set(p.id,{service:p.service||'自定义入口',transport:'streamableHttp',endpoint:p.endpoint,auth:p.auth||'Bearer Token',credentialRef:p.credentialRef||null,activeForReview:p.activeForReview!==false,disabledTools:Array.isArray(p.disabledTools)?p.disabledTools:[],token:res?.value||''})
+  }
+ }catch{}
+}
 function activeMcpServers(){
  const out=[]
  for(const s of suppliers){
   const c=connections.get(s.id)
-  if(c?.endpoint&&c.activeForReview!==false)out.push({id:s.id,name:s.name,group:s.group,endpoint:c.endpoint,credentialRef:c.credentialRef||'',token:c.token||''})
+  if(c?.endpoint&&c.activeForReview!==false)out.push({id:s.id,name:s.name,group:s.group,endpoint:c.endpoint,credentialRef:c.credentialRef||'',token:c.token||'',disabledTools:Array.isArray(c.disabledTools)?c.disabledTools:[]})
  }
  return out
 }
@@ -53,7 +77,9 @@ function providerCard(s,i){
  ${icon('sliders-horizontal',`configureMcp(${i})`,s.name+' 设置')}</div></div>
  <p>${esc(s.info)}</p>
  <div class="row access">${btn(I('key-round')+'<span class="clip">'+esc(text)+'</span>',`configureMcp(${i})`,'grow outline',s.name+' 配置')}${icon('rotate-cw',`lintMcp(${i})`,s.name+' 测试连接','outline')}</div>
- <div class="bar"><span class="muted">${c?esc(c.service)+' · '+c.auth:known?'Streamable HTTP':'点击配置填入服务地址'}</span><span id="state-${i}" role="status" class="pill ${cls}">${st}</span></div>${hosted&&i<2?btn('法规监测配置','openRules(1,null,'+i+')','outline'):''}</article>`
+ <div class="bar"><span class="muted">${c?esc(c.service)+' · '+c.auth:known?'Streamable HTTP':'点击配置填入服务地址'}</span><span id="state-${i}" role="status" class="pill ${cls}">${st}</span></div>
+ ${c?.connected&&c.toolNames?.length?`<details style="margin:2px 0 0;padding:8px 10px"><summary class="muted">已发现工具（${c.toolNames.filter(n=>!(c.disabledTools||[]).includes(n)).length}/${c.toolCount} 启用）</summary><div class="stack" style="gap:4px;margin-top:8px">${c.toolNames.map(n=>`<label class="inlineCheck" style="font-weight:400;font-size:12px"><input type="checkbox" ${!(c.disabledTools||[]).includes(n)?'checked':''} onchange="toggleMcpTool('${esc(s.id)}','${esc(n)}',this.checked)"> ${esc(n)}</label>`).join('')}${c.toolCount>c.toolNames.length?'<small>仅展示前 '+c.toolNames.length+' 个工具</small>':''}</div></details>`:''}
+ ${hosted&&i<2?btn('法规监测配置','openRules(1,null,'+i+')','outline'):''}</article>`
 }
 function configureMcp(i){
  const s=suppliers[i],c=connections.get(s?.id),manual=!s?.services.length
@@ -94,7 +120,7 @@ function configureMcp(i){
   const name=custom?$('#dbName').value.trim():s.name
   if(!name||suppliers.some((item,j)=>i!==j&&item.name===name))return error('请填写不重复的服务名称。')
   const group=custom?$('#dbGroup').value:s.group
-  const cfg={service:manual?'自定义入口':s.services[$('#dbService').selectedIndex][0],transport:'streamableHttp',endpoint:$('#dbUrl').value.trim(),auth:auth.value,credentialRef:auth.value==='OAuth'?null:$('#dbRef').value.trim(),token:auth.value==='OAuth'?'':$('#dbToken').value.trim(),activeForReview:$('#dbAuto').checked}
+  const cfg={service:manual?'自定义入口':s.services[$('#dbService').selectedIndex][0],transport:'streamableHttp',endpoint:$('#dbUrl').value.trim(),auth:auth.value,credentialRef:auth.value==='OAuth'?null:$('#dbRef').value.trim(),token:auth.value==='OAuth'?'':$('#dbToken').value.trim(),activeForReview:$('#dbAuto').checked,disabledTools:c?.disabledTools||[]}
   const problem=invalidMcp(cfg)
   if(problem)return error(problem)
   const id=s?.id||'custom-'+Date.now()
@@ -103,6 +129,11 @@ function configureMcp(i){
    if(s)suppliers[i]=item;else suppliers.push(item)
   }
   connections.set(id,cfg)
+  saveMcpPrefs()
+  if(hosted&&typeof keychainReady!=='undefined'&&keychainReady){
+   if(cfg.token)secretApi('set','mcp:'+id,cfg.token)
+   else secretApi('delete','mcp:'+id)
+  }
   if(mcpGroup!=='全部')mcpGroup=group
   modal.close();draw()
   const idx=suppliers.findIndex(x=>x.id===id)
@@ -119,10 +150,21 @@ function invalidMcp(c){
  if(c.auth!=='OAuth'&&!/^[A-Z][A-Z0-9_]{1,62}$/.test(c.credentialRef))return '请使用大写字母、数字和下划线组成的环境变量名'
  return ''
 }
+function toggleMcpTool(id,name,enabled){
+ const c=connections.get(id)
+ if(!c)return
+ const set=new Set(Array.isArray(c.disabledTools)?c.disabledTools:[])
+ if(enabled)set.delete(name);else set.add(name)
+ c.disabledTools=[...set]
+ saveMcpPrefs()
+ draw()
+}
 function removeMcp(i){
  const s=suppliers[i]
  if(!confirm('确定移除「'+s.name+'」的本页配置？'))return
  connections.delete(s.id)
+ saveMcpPrefs()
+ if(typeof secretApi==='function')secretApi('delete','mcp:'+s.id)
  if(s.custom)suppliers.splice(i,1)
  modal.close();draw()
 }
@@ -137,8 +179,10 @@ async function lintMcp(i){
   const data=await res.json()
   c.connected=data.ok===true
   c.toolCount=data.tools||0
+  c.toolNames=Array.isArray(data.toolNames)?data.toolNames:[]
   c.connectError=data.ok?'':(data.error||'连接失败')
-  if(status){
+  if(view==='mcp')draw()
+  else if(status){
    status.className='pill '+(data.ok?'r3':'r0')
    status.textContent=data.ok?'已连接 · '+c.toolCount+' 个工具':'连接失败'
   }
@@ -152,7 +196,7 @@ async function lintMcp(i){
 function exportMcp(){
  if(!connections.size)return toast('请先配置至少一个数据源')
  const providers=suppliers.filter(s=>connections.has(s.id)).map(s=>{
-  const {token,activeForReview,connected,toolCount,connectError,...safe}=connections.get(s.id)
+  const {token,activeForReview,connected,toolCount,toolNames,disabledTools,connectError,...safe}=connections.get(s.id)
   return {id:s.id,name:s.name,category:s.group,enabled:false,...safe}
  })
  const config={schema:'mingjian.mcp-draft.v1',providers}

@@ -139,7 +139,8 @@ export async function testMcpServer(server,request=fetch,signal){
 export async function queryMcpServer(server,queries,request=fetch,signal){
  try{
   const session=await connectSession(server,request,signal,false)
-  const qHash=cacheKey(session.key,JSON.stringify(queries))
+  const disabled=new Set(Array.isArray(server.disabledTools)?server.disabledTools:[])
+  const qHash=cacheKey(session.key,JSON.stringify({queries,disabled:[...disabled].sort()}))
   const cached=QUERY_CACHE.get(qHash)
   if(cached&&cached.until>Date.now())return {ok:true,server:server.name||server.id,items:cached.items,cached:true}
 
@@ -147,6 +148,7 @@ export async function queryMcpServer(server,queries,request=fetch,signal){
   const usedKinds=new Set()
   for(const tool of session.tools){
    if(chosen.length>=4)break
+   if(disabled.has(tool.name))continue
    const cls=classifyTool(tool)
    if(!cls||usedKinds.has(cls.kind))continue
    const query=queries[cls.kind]||queries.law

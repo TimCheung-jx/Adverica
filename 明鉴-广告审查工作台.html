@@ -737,6 +737,8 @@ function humanStatus(s){
 }
 
 function reportLines(info=project){
+ const isEn=typeof lang!=='undefined'&&lang==='en'
+ const tr=s=>(isEn&&typeof translateString==='function')?translateString(s):s
  const lines=[],add=(text,level=0)=>lines.push({text,level})
  const {input,items}=run
  const high=items.filter(i=>i.status==='BLOCK').length
@@ -744,6 +746,90 @@ function reportLines(info=project){
  const reviewCnt=items.filter(i=>i.status==='REVIEW'||i.status==='TIP').length
  const docs=run.proofs?.docs||[]
  const sources=new Set()
+
+ if(isEn){
+  add(run.media?'Adverica · Ad & Packaging Compliance Review Memo':'Adverica · Ad Copy Compliance Review Memo',1)
+  add('Product: '+input.title+(info.brand?'  |  Brand: '+info.brand:'')+(info.sku?'  |  SKU: '+info.sku:''))
+  add('Category: '+tr(profiles[input.profile][0])+' (Mainland China)  |  Reviewed: '+run.time+'  |  Playbook: v'+(run.ruleVersion||book.version)+' ('+(run.ruleDate||book.as_of)+')')
+  add('Executive Summary: '+items.length+' claim(s) flagged — '+high+' BLOCK, '+proofCnt+' PROOF, '+reviewCnt+' REVIEW/TIP.'+(run.ai?' AI Model: '+run.ai.label+(run.ai.error?' (incomplete; local rules only)':' (analysis & summary complete'+(run.ai.mcpRefs?.length?'; '+run.ai.mcpRefs.length+' live MCP source(s) retrieved':'')+')')+'.':' Method: Local Playbook screening.'))
+  if(run.ai?.summary)add('AI Synthesis: '+run.ai.summary)
+  add('Disclaimer: Pre-launch compliance screening memo only; does not constitute formal legal advice. All findings require final human legal approval before release.')
+
+  add('1. Ad Content',2)
+  if(info.note)add('Version Note: '+info.note)
+  if(run.media){
+   add('Material: '+tr(formats[run.media.type])+'  |  File: '+run.media.name+' ('+run.media.tiles.length+' rendered preview(s))')
+   run.media.tiles.forEach((t,i)=>add(tileLabel(t,i)+': '+(t.lines.map(l=>l.text).join('; ')||'No text detected; verify original artwork.')))
+  }else{
+   add(input.text)
+  }
+  add('Attached Evidence: '+(docs.length?docs.length+' file(s) ('+docs.map(d=>d.name+' ['+(docTypes[d.type]||'Other')+']').join(', ')+')':'None uploaded yet.'))
+
+  add('2. Legal Risks',2)
+  if(!items.length){
+   add('No configured risk rules were triggered. Human review of implied claims and visual context is still required.')
+  }else{
+   for(const [i,it] of items.entries()){
+    const activeChecks=it.checks.filter(z=>z.id!=='G003'&&z.result!=='SKIP')
+    const primary=it.hits[0]||activeChecks[0]
+    add(pad(i+1)+'. "'+it.q+'" — '+tr(it.status==='BLOCK'?'高危必改':it.status==='PROOF'?'需补证':it.status==='REVIEW'?'待核验':'建议优化')+(it.decision?' ('+tr(it.decision)+')':''),2)
+    if(run.media)add('Location: '+locationText(it))
+    if(primary)add('Primary Risk: '+tr(primary.name)+' — '+primary.remedy)
+    if(it.ai?.reason)add('AI Analysis: '+it.ai.reason)
+    if(it.note)add('Reviewer Note: '+it.note)
+    for(const z of activeChecks)for(const ref of z.references||[])sources.add(ref.source)
+   }
+  }
+  for(const z of checks())for(const ref of z.references||[])sources.add(ref.source)
+
+  add('3. Penalty Cases',2)
+  const mcpCases=(run.ai?.mcpRefs||[]).filter(r=>r.kind==='penalty'||r.kind==='case')
+  const aiCases=run.ai?.cases||[]
+  const cases=matchedCases(items)
+  if(!mcpCases.length&&!aiCases.length&&!cases.length){
+   add('No directly matching public administrative penalty cases found.')
+  }else{
+   let num=1
+   for(const r of mcpCases)add((num++)+'. ['+r.server+' · '+r.label+'] '+r.excerpt)
+   for(const c of aiCases)add((num++)+'. '+c.title+(c.source?' ['+c.source+']':'')+': '+c.summary)
+   for(const c of cases)add((num++)+'. '+c.title+': '+c.detail)
+  }
+
+  add('4. Revision Suggestions',2)
+  if(run.ai?.suggestions?.length){
+   for(const [idx,sg] of run.ai.suggestions.entries())add((idx+1)+'. '+sg)
+  }
+  for(const [i,it] of items.entries()){
+   if(it.decision==='已忽略')add(pad(i+1)+'. "'+it.q+'": Ignored as false positive.')
+   else{
+    const target=(it.replacement??it.proposed??suggestion(it))
+    add(pad(i+1)+'. "'+it.q+'" -> '+(it.replacement!==null?'Accepted: ':'Suggested: ')+(target?'"'+target+'"':'[Delete]'))
+   }
+  }
+  add('Accepted Copy Draft: '+(revised(run)||'[All deleted]'))
+
+  add('5. Rules & Legal Basis',2)
+  const seenRule=new Set()
+  for(const list of [...items.map(it=>it.checks),checks()]){
+   for(const z of list){
+    if(z.id==='G003'||z.result==='SKIP'||seenRule.has(z.id))continue
+    seenRule.add(z.id)
+    const refs=(z.references||[]).map(({source,clause})=>{sources.add(source);return tr(book.sources[source].title)+' Art. '+String(clause).replace(/^第|条$/g,'')}).join('; ')
+    add('• '+z.id+' '+tr(z.name)+' ('+tr(labels[z.result])+' | '+tr(bases[z.basis])+'): '+(refs||'Internal policy'))
+   }
+  }
+  if(sources.size){
+   add('Official Sources:')
+   for(const k of sources)add('• '+tr(book.sources[k].title)+'  '+book.sources[k].url)
+  }
+  const mcpLawRefs=(run.ai?.mcpRefs||[]).filter(r=>r.kind!=='penalty'&&r.kind!=='case')
+  if(mcpLawRefs.length){
+   add('Live MCP References:')
+   for(const r of mcpLawRefs)add('• ['+r.server+' · '+r.label+'] '+r.excerpt)
+  }
+  add('This report is AI-generated for reference only and may contain errors.')
+  return lines
+ }
 
  add(run.media?'明鉴 Adverica · 广告与包装合规审查意见书':'明鉴 Adverica · 广告文案合规审查意见书',1)
  add('产品名称：'+input.title+(info.brand?'　｜　品牌：'+info.brand:'')+(info.sku?'　｜　SKU：'+info.sku:''))
@@ -954,7 +1040,8 @@ function downloadWord(){
  const bytes=wordBytes(reportPages)
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}))
- a.download=run.input.title.replace(/[\\/:*?"<>|]/g,'_')+'-合规审查意见书.docx';a.click()
+ const isEn=typeof lang!=='undefined'&&lang==='en'
+ a.download=run.input.title.replace(/[\\/:*?"<>|]/g,'_')+(isEn?'-Compliance-Memo.docx':'-合规审查意见书.docx');a.click()
  setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
 
@@ -982,13 +1069,37 @@ const suppliers=[
  {id:'jufa',name:'聚法案例',group:'法律数据库',docs:'',ref:'JUFA_MCP_TOKEN',
   info:'提供司法案例、法律法规、检察文书、合同模板、招投标等数据。',services:[]}
 ]
+const MCP_PREFS_KEY='mingjian-mcp-prefs'
 const connections=new Map()
 let mcpGroup='全部'
+function saveMcpPrefs(){
+ try{
+  const list=suppliers.filter(s=>connections.has(s.id)).map(s=>{
+   const {token,connected,toolCount,toolNames,connectError,...safe}=connections.get(s.id)
+   return {id:s.id,name:s.name,group:s.group,custom:!!s.custom,...safe}
+  })
+  localStorage.setItem(MCP_PREFS_KEY,JSON.stringify(list))
+ }catch{}
+}
+async function hydrateMcpKeychain(){
+ try{
+  const list=JSON.parse(localStorage.getItem(MCP_PREFS_KEY)||'[]')
+  if(!Array.isArray(list))return
+  for(const p of list){
+   if(!p?.id||!p.endpoint)continue
+   let s=suppliers.find(x=>x.id===p.id)
+   if(!s&&p.custom){s={id:p.id,name:p.name||p.id,group:p.group||'法律数据库',custom:true,info:'自定义远程 MCP 服务。',services:[]};suppliers.push(s)}
+   if(!s)continue
+   const res=await secretApi('get','mcp:'+p.id)
+   connections.set(p.id,{service:p.service||'自定义入口',transport:'streamableHttp',endpoint:p.endpoint,auth:p.auth||'Bearer Token',credentialRef:p.credentialRef||null,activeForReview:p.activeForReview!==false,disabledTools:Array.isArray(p.disabledTools)?p.disabledTools:[],token:res?.value||''})
+  }
+ }catch{}
+}
 function activeMcpServers(){
  const out=[]
  for(const s of suppliers){
   const c=connections.get(s.id)
-  if(c?.endpoint&&c.activeForReview!==false)out.push({id:s.id,name:s.name,group:s.group,endpoint:c.endpoint,credentialRef:c.credentialRef||'',token:c.token||''})
+  if(c?.endpoint&&c.activeForReview!==false)out.push({id:s.id,name:s.name,group:s.group,endpoint:c.endpoint,credentialRef:c.credentialRef||'',token:c.token||'',disabledTools:Array.isArray(c.disabledTools)?c.disabledTools:[]})
  }
  return out
 }
@@ -1013,7 +1124,9 @@ function providerCard(s,i){
  ${icon('sliders-horizontal',`configureMcp(${i})`,s.name+' 设置')}</div></div>
  <p>${esc(s.info)}</p>
  <div class="row access">${btn(I('key-round')+'<span class="clip">'+esc(text)+'</span>',`configureMcp(${i})`,'grow outline',s.name+' 配置')}${icon('rotate-cw',`lintMcp(${i})`,s.name+' 测试连接','outline')}</div>
- <div class="bar"><span class="muted">${c?esc(c.service)+' · '+c.auth:known?'Streamable HTTP':'点击配置填入服务地址'}</span><span id="state-${i}" role="status" class="pill ${cls}">${st}</span></div>${hosted&&i<2?btn('法规监测配置','openRules(1,null,'+i+')','outline'):''}</article>`
+ <div class="bar"><span class="muted">${c?esc(c.service)+' · '+c.auth:known?'Streamable HTTP':'点击配置填入服务地址'}</span><span id="state-${i}" role="status" class="pill ${cls}">${st}</span></div>
+ ${c?.connected&&c.toolNames?.length?`<details style="margin:2px 0 0;padding:8px 10px"><summary class="muted">已发现工具（${c.toolNames.filter(n=>!(c.disabledTools||[]).includes(n)).length}/${c.toolCount} 启用）</summary><div class="stack" style="gap:4px;margin-top:8px">${c.toolNames.map(n=>`<label class="inlineCheck" style="font-weight:400;font-size:12px"><input type="checkbox" ${!(c.disabledTools||[]).includes(n)?'checked':''} onchange="toggleMcpTool('${esc(s.id)}','${esc(n)}',this.checked)"> ${esc(n)}</label>`).join('')}${c.toolCount>c.toolNames.length?'<small>仅展示前 '+c.toolNames.length+' 个工具</small>':''}</div></details>`:''}
+ ${hosted&&i<2?btn('法规监测配置','openRules(1,null,'+i+')','outline'):''}</article>`
 }
 function configureMcp(i){
  const s=suppliers[i],c=connections.get(s?.id),manual=!s?.services.length
@@ -1054,7 +1167,7 @@ function configureMcp(i){
   const name=custom?$('#dbName').value.trim():s.name
   if(!name||suppliers.some((item,j)=>i!==j&&item.name===name))return error('请填写不重复的服务名称。')
   const group=custom?$('#dbGroup').value:s.group
-  const cfg={service:manual?'自定义入口':s.services[$('#dbService').selectedIndex][0],transport:'streamableHttp',endpoint:$('#dbUrl').value.trim(),auth:auth.value,credentialRef:auth.value==='OAuth'?null:$('#dbRef').value.trim(),token:auth.value==='OAuth'?'':$('#dbToken').value.trim(),activeForReview:$('#dbAuto').checked}
+  const cfg={service:manual?'自定义入口':s.services[$('#dbService').selectedIndex][0],transport:'streamableHttp',endpoint:$('#dbUrl').value.trim(),auth:auth.value,credentialRef:auth.value==='OAuth'?null:$('#dbRef').value.trim(),token:auth.value==='OAuth'?'':$('#dbToken').value.trim(),activeForReview:$('#dbAuto').checked,disabledTools:c?.disabledTools||[]}
   const problem=invalidMcp(cfg)
   if(problem)return error(problem)
   const id=s?.id||'custom-'+Date.now()
@@ -1063,6 +1176,11 @@ function configureMcp(i){
    if(s)suppliers[i]=item;else suppliers.push(item)
   }
   connections.set(id,cfg)
+  saveMcpPrefs()
+  if(hosted&&typeof keychainReady!=='undefined'&&keychainReady){
+   if(cfg.token)secretApi('set','mcp:'+id,cfg.token)
+   else secretApi('delete','mcp:'+id)
+  }
   if(mcpGroup!=='全部')mcpGroup=group
   modal.close();draw()
   const idx=suppliers.findIndex(x=>x.id===id)
@@ -1079,10 +1197,21 @@ function invalidMcp(c){
  if(c.auth!=='OAuth'&&!/^[A-Z][A-Z0-9_]{1,62}$/.test(c.credentialRef))return '请使用大写字母、数字和下划线组成的环境变量名'
  return ''
 }
+function toggleMcpTool(id,name,enabled){
+ const c=connections.get(id)
+ if(!c)return
+ const set=new Set(Array.isArray(c.disabledTools)?c.disabledTools:[])
+ if(enabled)set.delete(name);else set.add(name)
+ c.disabledTools=[...set]
+ saveMcpPrefs()
+ draw()
+}
 function removeMcp(i){
  const s=suppliers[i]
  if(!confirm('确定移除「'+s.name+'」的本页配置？'))return
  connections.delete(s.id)
+ saveMcpPrefs()
+ if(typeof secretApi==='function')secretApi('delete','mcp:'+s.id)
  if(s.custom)suppliers.splice(i,1)
  modal.close();draw()
 }
@@ -1097,8 +1226,10 @@ async function lintMcp(i){
   const data=await res.json()
   c.connected=data.ok===true
   c.toolCount=data.tools||0
+  c.toolNames=Array.isArray(data.toolNames)?data.toolNames:[]
   c.connectError=data.ok?'':(data.error||'连接失败')
-  if(status){
+  if(view==='mcp')draw()
+  else if(status){
    status.className='pill '+(data.ok?'r3':'r0')
    status.textContent=data.ok?'已连接 · '+c.toolCount+' 个工具':'连接失败'
   }
@@ -1112,7 +1243,7 @@ async function lintMcp(i){
 function exportMcp(){
  if(!connections.size)return toast('请先配置至少一个数据源')
  const providers=suppliers.filter(s=>connections.has(s.id)).map(s=>{
-  const {token,activeForReview,connected,toolCount,connectError,...safe}=connections.get(s.id)
+  const {token,activeForReview,connected,toolCount,toolNames,disabledTools,connectError,...safe}=connections.get(s.id)
   return {id:s.id,name:s.name,category:s.group,enabled:false,...safe}
  })
  const config={schema:'mingjian.mcp-draft.v1',providers}
@@ -1270,13 +1401,22 @@ const providers=[
     ]
   }
 ]
-// 凭证只在当前页面内存中，禁止将其合并进 run、报告、localStorage 或 MCP 配置。
+// API Key 仅存内存或（用户勾选时）存入 macOS 系统钥匙串，禁止写入 localStorage、run、报告或导出文件。
 const MODEL_PREFS_KEY='mingjian-model-prefs'
 const hosted=location.protocol==='https:'||location.protocol==='http:'&&location.hostname==='127.0.0.1'
+let keychainReady=false
+async function secretApi(op,account,value){
+ if(!hosted)return null
+ try{
+  const res=await fetch('/api/secrets',{method:'POST',headers:{...teamHeaders(),'Content-Type':'application/json','X-Mingjian':'1'},body:JSON.stringify({op,account,value})})
+  if(!res.ok)return null
+  return await res.json()
+ }catch{return null}
+}
 const savedPrefs=(()=>{try{return JSON.parse(localStorage.getItem(MODEL_PREFS_KEY)||'{}')||{}}catch{return {}}})()
 const sessions=providers.map(p=>{
  const pref=savedPrefs.sessions?.[p.id]||{}
- return {model:typeof pref.model==='string'&&pref.model?pref.model:p.models[0],key:'',workspace:typeof pref.workspace==='string'?pref.workspace:'',baseUrl:typeof pref.baseUrl==='string'?pref.baseUrl:'',ok:false,busy:false,msg:''}
+ return {model:typeof pref.model==='string'&&pref.model?pref.model:p.models[0],key:'',workspace:typeof pref.workspace==='string'?pref.workspace:'',baseUrl:typeof pref.baseUrl==='string'?pref.baseUrl:'',ok:false,busy:false,msg:'',fromKeychain:false}
 })
 function saveModelPrefs(){
  try{
@@ -1286,6 +1426,19 @@ function saveModelPrefs(){
  }catch{}
 }
 let selectedProvider=-1
+async function hydrateKeychain(){
+ const st=await secretApi('status')
+ if(!st?.available)return
+ keychainReady=true
+ for(const [i,p] of providers.entries()){
+  if(sessions[i].key)continue
+  const res=await secretApi('get','llm:'+p.id)
+  if(res?.value){sessions[i].key=res.value;sessions[i].fromKeychain=true;sessions[i].msg='已从钥匙串载入'}
+ }
+ if(typeof hydrateMcpKeychain==='function')await hydrateMcpKeychain()
+ if(view==='models'||view==='mcp')draw()
+}
+if(hosted)setTimeout(hydrateKeychain,80)
 const modelLabel=i=>i<0?'本地规则':providers[i].name+' · '+sessions[i].model
 function useModel(i){
  if(i>=0&&(!sessions[i].ok||!hosted))return toast('请先测试当前模型')
@@ -1338,8 +1491,8 @@ function modelSettings(i){
  dialog(p.name+' · 接口设置',`<div class="stack">${p.custom?'<label>Base URL<input id="customBaseUrl" type="url" maxlength="300" value="'+esc(s.baseUrl)+'" placeholder="https://api.example.com/v1 或 http://127.0.0.1:11434/v1"></label><small>支持 OpenAI 兼容接口（如 Ollama、vLLM、LM Studio、企业网关、代理中转）。仅填写基础路径即可，会自动拼接 /chat/completions。</small>':`<small>供应商固定地址</small><p style="overflow-wrap:anywhere">${p.url}</p>`}
  <label>模型 ID<input id="customModel" maxlength="100" value="${esc(s.model)}"></label>
  ${p.id==='qwen'?'<label>北京业务空间 ID（选填）<input id="workspace" maxlength="62" value="'+esc(s.workspace)+'" placeholder="留空使用 DashScope 北京公共地址"></label><small>填写后使用该空间的 cn-beijing.maas.aliyuncs.com 域名。</small>':''}
- <p>非敏感设置（模型 ID、Base URL、业务空间 ID）会自动记住；API Key 仅保留在当前页面内存中。</p>
- <div class="bar">${btn('清除密钥',`resetSession(${i},{key:''});modal.close();draw()`,'outline')}${btn('保存设置',`saveModel(${i})`,'primary')}</div><p id="settingError" role="alert"></p></div>`)
+ <p>非敏感设置（模型 ID、Base URL、业务空间 ID）会自动记住；${keychainReady?'测试通过的 API Key 会安全保存至 macOS 系统钥匙串（加密存储），重启应用无需重填。':'API Key 仅保留在当前页面内存中。'}</p>
+ <div class="bar">${btn('清除密钥',`resetSession(${i},{key:'',fromKeychain:false});secretApi('delete','llm:${p.id}');modal.close();draw()`,'outline')}${btn('保存设置',`saveModel(${i})`,'primary')}</div><p id="settingError" role="alert"></p></div>`)
 }
 function saveModel(i){
  const p=providers[i],model=$('#customModel').value.trim(),workspace=$('#workspace')?.value.trim()||'',baseUrl=$('#customBaseUrl')?.value.trim()||''
@@ -1374,7 +1527,11 @@ async function testConnection(i){
   const data=await modelRequest(i)
   s.ok=data.ok===true
   s.msg=s.ok?'连接通过 · '+((Date.now()-start)/1000).toFixed(1)+' 秒':'响应无法识别'
-  if(s.ok){selectedProvider=i;toast('已自动设为默认审查模型 · '+modelLabel(i))}
+  if(s.ok){
+   selectedProvider=i
+   if(keychainReady)secretApi('set','llm:'+providers[i].id,s.key)
+   toast('已自动设为默认审查模型 · '+modelLabel(i)+(keychainReady?'（密钥已存钥匙串）':''))
+  }
  }catch(e){s.ok=false;s.msg=e.message}
  finally{s.busy=false;syncCard(i);if(s.ok)draw()}
 }
@@ -1440,17 +1597,26 @@ async function intelligentReview(result,i){
   return result
  }finally{stopAiTick();if(aiController===controller)aiController=null}
 }
+function showMcpDetails(){
+ const refs=run?.ai?.mcpRefs||[],errs=run?.ai?.mcpErrors||[]
+ const body=refs.length
+  ?refs.map(r=>`<details open><summary><b>${esc(r.server)}</b> · ${esc(r.label)} <span class="muted">(${esc(r.tool)})</span></summary><p><b>检索词：</b>${esc(r.query)}</p><p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(r.excerpt)}</p></details>`).join('')
+  :'<p>本次 MCP 未返回有效数据（可能返回了空结果 <code>data: []</code> 或无匹配条文）。</p>'
+ const errHtml=errs.length?`<hr><h3 style="margin-top:10px">连接/调用失败项</h3>${errs.map(e=>'<p class="late">'+esc(e)+'</p>').join('')}`:''
+ dialog('MCP 实时检索明细',body+errHtml)
+}
 function modelNotice(){
  if(!run.ai)return ''
  if(run.ai.pending){
   const sec=(Date.now()-(run.ai.started||Date.now()))/1000
-  const stage=run.ai.mcpCount?'检索 MCP 资料并生成法律总结':'后台语义分析并生成法律总结'
-  return `<div class="aiNotice live bar" role="status"><span class="aiSpin" aria-hidden="true"></span><span class="grow"><b>${esc(run.ai.label)}</b>　${stage}　<span class="muted" id="aiElapsed">${aiElapsedText(sec)}</span></span>${btn('取消','cancelAiReview()','outline')}<i class="aiBar" aria-hidden="true"></i></div>`
+  const stage=run.ai.stageText||(run.ai.mcpCount?'检索 MCP 资料并生成法律总结':'后台语义分析并生成法律总结')
+  return `<div class="aiNotice live bar" role="status"><span class="aiSpin" aria-hidden="true"></span><span class="grow"><b>${esc(run.ai.label)}</b>　<span id="aiStage">${esc(stage)}</span>　<span class="muted" id="aiElapsed">${aiElapsedText(sec)}</span></span>${btn('取消','cancelAiReview()','outline')}<i class="aiBar" aria-hidden="true"></i></div>`
  }
  if(run.ai.partial)return '<div class="aiNotice warn">'+esc(run.ai.label)+' · 未完成全图核验，已保留本地结果。'+esc(run.ai.partial)+'</div>'
  const mcpBadge=run.ai.mcpQueried?`　·　MCP 检索 ${run.ai.mcpRefs?.length||0} 条实时资料${run.ai.mcpErrors?.length?'（'+run.ai.mcpErrors.length+' 项失败）':''}`:'　·　未连接在线 MCP（仅引用本地规则库）'
+ const detailBtn=run.ai.mcpQueried?' '+btn('查看检索明细','showMcpDetails()','accent'):''
  const timeBadge=run.ai.elapsed?`　·　耗时 ${run.ai.elapsed}s`:''
- return `<div class="aiNotice ${run.ai.error?'warn':'done'}">${I('bot')} ${esc(run.ai.label)}　${run.ai.error?'仅本地结果 · '+esc(run.ai.error):'语义审查完成 · '+run.ai.count+' 个模型提示'+timeBadge+mcpBadge}</div>`
+ return `<div class="aiNotice bar ${run.ai.error?'warn':'done'}">${I('bot')}<span class="grow"> ${esc(run.ai.label)}　${run.ai.error?'仅本地结果 · '+esc(run.ai.error):'语义审查完成 · '+run.ai.count+' 个模型提示'+timeBadge+mcpBadge}</span>${detailBtn}</div>`
 }
 
 const formats={poster:'宣传海报',pack:'包装设计稿',long:'电商长图'}
@@ -1546,23 +1712,6 @@ async function startMaterial(){
   const media={file:materialFile,type:materialType,name:materialFile.name,tiles,failures:[]}
   const base=assembleMaterial({profile:draft.profile,title:draft.title.trim()||materialFile.name},media)
   if(controller.signal.aborted||!modal.open)return
-  if(provider>=0&&confirm('已完成主机 OCR。将 '+tiles.length+' 张渲染图（含全部可见信息）、识别文字、品类及规则发送给 '+modelLabel(provider)+'，逐图调用，可能计费。确认素材可外发？取消则仅保留本地结果。')){
-   let count=0
-   for(const [tile,t] of tiles.entries()){
-    $('#progress').textContent='视觉模型核验 '+(tile+1)+' / '+tiles.length+' · '+tileLabel(t,tile)
-    const task={ruleVersion:base.ruleVersion,profile:base.input.profile,text:'',pack:base.pack,image:t.image,segments:t.segments.map(({q,box},index)=>({index,q,box}))}
-    try{
-     const {findings}=await modelRequest(provider,task,controller.signal)
-     attachVision(base,tile,findings);count+=findings.length
-    }catch(e){
-     if(controller.signal.aborted)throw e
-     media.failures.push(tileLabel(t,tile)+'：'+e.message)
-     if(tile===0&&tiles.length>1){media.failures.push('首张调用失败，其余图未发送');break}
-    }
-   }
-   base.ai={label:modelLabel(provider),count,partial:media.failures.join('；')}
-  }
-  if(controller.signal.aborted)return
   if(base.pack&&base.facts['属于儿童产品']&&base.input.profile[0]==='C'){
    for(const it of base.items){
     if(/食品级|可食用/.test(it.q)&&!/不可食用|非食品级/.test(it.q)){
@@ -1571,10 +1720,56 @@ async function startMaterial(){
    }
   }
   base.items.sort((a,b)=>a.tile-b.tile||a.box[1]-b.box[1]||a.box[0]-b.box[0])
+  modal.removeEventListener('close',cancel);modal.close()
   finishReview(base);index=ri=0;summary=false;magnify=1;showBoxes=true;pageIndex=base.items[0]?.tile??0
   go('review')
- }catch(e){if(!controller.signal.aborted)toast(e.message||'无法读取物料')}
- finally{modal.removeEventListener('close',cancel);modal.close()}
+  if(provider>=0)runVisionInBackground(base,provider)
+ }catch(e){
+  if(!controller.signal.aborted)toast(e.message||'无法读取物料')
+  modal.removeEventListener('close',cancel);modal.close()
+ }
+}
+async function runVisionInBackground(base,provider){
+ cancelAiReview()
+ const controller=new AbortController()
+ aiController=controller
+ const started=Date.now(),label=modelLabel(provider),tiles=base.media.tiles,media=base.media
+ base.ai={label,pending:true,stageText:`视觉模型核验 0 / ${tiles.length}`,started}
+ if(run===base)draw()
+ aiTick=setInterval(()=>{
+  if(run!==base||!run.ai?.pending){stopAiTick();return}
+  const el=$('#aiElapsed')
+  if(el)el.textContent=aiElapsedText((Date.now()-started)/1000)
+ },1000)
+ let count=0
+ try{
+  for(const [tile,t] of tiles.entries()){
+   if(controller.signal.aborted||run!==base)return
+   base.ai.stageText=`视觉模型核验 ${tile+1} / ${tiles.length} · ${tileLabel(t,tile)}`
+   const stEl=$('#aiStage');if(stEl)stEl.textContent=base.ai.stageText
+   const task={ruleVersion:base.ruleVersion,profile:base.input.profile,text:'',pack:base.pack,image:t.image,segments:t.segments.map(({q,box},index)=>({index,q,box}))}
+   try{
+    const {findings}=await modelRequest(provider,task,controller.signal)
+    if(controller.signal.aborted||run!==base)return
+    attachVision(base,tile,findings);count+=findings.length
+    base.items.sort((a,b)=>a.tile-b.tile||a.box[1]-b.box[1]||a.box[0]-b.box[0])
+    if(run===base)draw()
+   }catch(e){
+    if(controller.signal.aborted||run!==base)return
+    media.failures.push(tileLabel(t,tile)+'：'+e.message)
+    if(tile===0&&tiles.length>1){media.failures.push('首张调用失败，其余图未发送');break}
+   }
+  }
+  stopAiTick()
+  const elapsed=((Date.now()-started)/1000).toFixed(1)
+  base.ai={label,count,elapsed,partial:media.failures.join('；')}
+  if(run===base){draw();toast('视觉模型核验完成（'+elapsed+'s）')}
+ }catch(e){
+  if(run!==base)return
+  stopAiTick()
+  base.ai={label,error:controller.signal.aborted?'已取消视觉核验，保留本地 OCR 结果':e.message}
+  draw()
+ }finally{stopAiTick();if(aiController===controller)aiController=null}
 }
 const riskColor={BLOCK:'#de3757',PROOF:'#c47902',REVIEW:'#5747e9',TIP:'#2877da',SATISFIED:'#11865e',EXEMPT:'#11865e'}
 function boxColor(it){return riskColor[it.status]||'#687286'}
@@ -3314,6 +3509,13 @@ const EN_DICT={
  '外部集成（MCP）':'Integrations (MCP)',
  '实时连接与密钥安全说明':'Live Connection & Key Security',
  '填入服务地址与 API Key 后会自动握手测试连接；API Key 仅保存在当前页面内存中，导出 JSON 时会自动剔除密钥。也可留空改用主机环境变量。':'Saving an endpoint and API Key automatically connects via MCP handshake. Keys stay strictly in memory and are stripped from exported JSON. Host env vars are also supported.',
+ '检索 MCP 资料并生成法律总结':'Querying MCP & generating legal summary',
+ '后台语义分析并生成法律总结':'Running semantic analysis & legal summary',
+ '连接失败':'Connection failed',
+ '查看检索明细':'View MCP Details',
+ '已从钥匙串载入':'Loaded from Keychain',
+ 'MCP 实时检索明细':'Live MCP Retrieval Details',
+ '本报告由AI生成，AI可能会出错，仅供参考。':'This report is AI-generated for reference only and may contain errors.',
  'MCP 接口':'MCP Draft',
  '语言':'Language',
  '正在生成报告':'Generating Report',

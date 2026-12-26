@@ -169,7 +169,10 @@ export async function queryMcpServer(server,queries,request=fetch,signal){
   const disabled=new Set(Array.isArray(server.disabledTools)?server.disabledTools:[])
   const qHash=cacheKey(session.key,JSON.stringify({queries,disabled:[...disabled].sort()}))
   const cached=QUERY_CACHE.get(qHash)
-  if(cached&&cached.until>Date.now())return {ok:true,server:server.name||server.id,items:cached.items,cached:true}
+  if(cached&&cached.until>Date.now()){
+   const audit=cached.items.map(it=>({ts:new Date().toISOString(),server:it.server,group:it.group,tool:it.tool,kind:it.kind,label:it.label,query:it.query,status:'cached',ms:0,excerptLen:it.excerpt.length}))
+   return {ok:true,server:server.name||server.id,items:cached.items,audit,cached:true}
+  }
 
   const sorted=[...session.tools].sort((a,b)=>{
    const ai=PREFERRED_TOOLS.indexOf(a.name),bi=PREFERRED_TOOLS.indexOf(b.name)
@@ -189,21 +192,33 @@ export async function queryMcpServer(server,queries,request=fetch,signal){
   }
 
   const timeout=()=>signal?AbortSignal.any([signal,AbortSignal.timeout(5000)]):AbortSignal.timeout(5000)
+  const audit=[]
   const settled=await Promise.allSettled(chosen.map(async({tool,cls,query})=>{
+   const t0=Date.now(),ts=new Date(t0).toISOString()
    const id=randomUUID()
-   const res=await request(session.url,{method:'POST',redirect:'error',signal:timeout(),headers:{...session.headers},body:JSON.stringify({jsonrpc:'2.0',id,method:'tools/call',params:{name:tool.name,arguments:buildArgs(tool,query)}})})
-   if(!res.ok)throw Error('HTTP '+res.status)
-   const msg=await readRpcResponse(res,id)
-   if(msg.error||msg.result?.isError)throw Error(msg.error?.message||'MCP tool error')
-   const excerpt=extractText(msg.result)
-   if(!excerpt||(session.token&&excerpt.includes(session.token)))return null
-   return {server:server.name||server.id,group:server.group||'法律数据库',tool:tool.name,kind:cls.kind,label:cls.label,query,excerpt}
+   try{
+    const res=await request(session.url,{method:'POST',redirect:'error',signal:timeout(),headers:{...session.headers},body:JSON.stringify({jsonrpc:'2.0',id,method:'tools/call',params:{name:tool.name,arguments:buildArgs(tool,query)}})})
+    if(!res.ok)throw Error('HTTP '+res.status)
+    const msg=await readRpcResponse(res,id)
+    if(msg.error||msg.result?.isError)throw Error(msg.error?.message||'MCP tool error')
+    const excerpt=extractText(msg.result)
+    const ms=Date.now()-t0
+    if(!excerpt||(session.token&&excerpt.includes(session.token))){
+     audit.push({ts,server:server.name||server.id,group:server.group||'法律数据库',tool:tool.name,kind:cls.kind,label:cls.label,query,status:'empty',ms,excerptLen:0})
+     return null
+    }
+    audit.push({ts,server:server.name||server.id,group:server.group||'法律数据库',tool:tool.name,kind:cls.kind,label:cls.label,query,status:'ok',ms,excerptLen:excerpt.length})
+    return {server:server.name||server.id,group:server.group||'法律数据库',tool:tool.name,kind:cls.kind,label:cls.label,query,excerpt}
+   }catch(err){
+    audit.push({ts,server:server.name||server.id,group:server.group||'法律数据库',tool:tool.name,kind:cls.kind,label:cls.label,query,status:'error',ms:Date.now()-t0,excerptLen:0,error:String(err.message||'MCP error').slice(0,120)})
+    throw err
+   }
   }))
   const items=settled.filter(r=>r.status==='fulfilled'&&r.value).map(r=>r.value)
   if(items.length)QUERY_CACHE.set(qHash,{until:Date.now()+QUERY_TTL,items})
-  return {ok:true,server:server.name||server.id,items,cached:false}
+  return {ok:true,server:server.name||server.id,items,audit,cached:false}
  }catch(e){
-  return {ok:false,server:server.name||server.id,error:e.message||'MCP 调用失败',items:[]}
+  return {ok:false,server:server.name||server.id,error:e.message||'MCP 调用失败',items:[],audit:[{ts:new Date().toISOString(),server:server.name||server.id,group:server.group||'法律数据库',tool:'handshake',kind:'system',label:'连接握手',query:'',status:'error',ms:0,excerptLen:0,error:String(e.message||'MCP 调用失败').slice(0,120)}]}
  }
 }
 
@@ -218,7 +233,7 @@ export async function retrieveMcpContext(task,rules,mcpServers,request=fetch,sig
  for(const d of hostDefaults){
   if(process.env[d.credentialRef]&&!seenUrls.has(d.endpoint.replace(/\/+$/,'')))list.push(d)
  }
- if(!list.length)return {items:[],errors:[],queried:0}
+ if(!list.length)return {items:[],errors:[],audit:[],queried:0}
  const cat=(task.categoryName||task.profile||'化妆品').replace(/[（(].*?[）)]/g,'')
  const topics=new Set(rules.filter(r=>task.segments.some(s=>(s.candidates||[]).includes(r.id))).map(r=>r.topic))
  const lawTopic=topics.has('medical')?'医疗用语':topics.has('patent')?'专利':topics.has('absolute')?'绝对化用语':topics.has('special')?'功效宣称':'虚假宣传'
@@ -233,6 +248,7 @@ export async function retrieveMcpContext(task,rules,mcpServers,request=fetch,sig
  return {
   queried:results.length,
   items:results.flatMap(r=>r.items),
+  audit:results.flatMap(r=>r.audit||[]),
   errors:results.filter(r=>!r.ok).map(r=>r.server+': '+r.error)
  }
 }

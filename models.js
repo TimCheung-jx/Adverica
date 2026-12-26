@@ -163,13 +163,16 @@ async function intelligentReview(result,i){
  cancelAiReview()
  const segments=splitCopy(result.input.text)
  const byStart=new Map(result.items.map(it=>[it.start,it.hits.map(r=>r.id)]))
- const task={ruleVersion:result.ruleVersion,profile:result.input.profile,product:result.input.title,text:result.input.text,segments:segments.map(({q,start},index)=>({index,q,candidates:byStart.get(start)||[]}))}
+ const brand=(typeof project!=='undefined'&&project?.brand)||''
+ const experience=typeof relevantExperience==='function'?relevantExperience(result.input.profile,brand):[]
+ const task={ruleVersion:result.ruleVersion,profile:result.input.profile,product:result.input.title,text:result.input.text,experience,segments:segments.map(({q,start},index)=>({index,q,candidates:byStart.get(start)||[]}))}
  const controller=new AbortController()
  aiController=controller
  const label=modelLabel(i)
  const mcpCount=typeof activeMcpServers==='function'?activeMcpServers().length:0
  const started=Date.now()
- result.ai={label,pending:true,mcpCount,started}
+ result.ai={label,pending:true,mcpCount,started,expCount:experience.length}
+ if(typeof logAudit==='function')logAudit('发起 AI 语义审查',`${label}（MCP ${mcpCount} 项，注入经验 ${experience.length} 条）`,result)
  const target=run
  if(target)draw()
  aiTick=setInterval(()=>{
@@ -178,18 +181,21 @@ async function intelligentReview(result,i){
   if(el)el.textContent=aiElapsedText((Date.now()-started)/1000)
  },1000)
  try{
-  const {findings,summary,suggestions,cases,mcpRefs,mcpErrors,mcpQueried}=await modelRequest(i,task,controller.signal)
+  const {findings,summary,suggestions,cases,mcpRefs,mcpErrors,mcpQueried,audit}=await modelRequest(i,task,controller.signal)
   if(controller.signal.aborted||run!==target)return result
   stopAiTick()
   const elapsed=((Date.now()-started)/1000).toFixed(1)
   mergeSemantic(result,segments,findings)
-  result.ai={label,count:findings.length,elapsed,summary:summary||'',suggestions:suggestions||[],cases:cases||[],mcpRefs:mcpRefs||[],mcpErrors:mcpErrors||[],mcpQueried:mcpQueried||0}
+  result.ai={label,count:findings.length,elapsed,summary:summary||'',suggestions:suggestions||[],cases:cases||[],mcpRefs:mcpRefs||[],mcpErrors:mcpErrors||[],mcpQueried:mcpQueried||0,expCount:experience.length}
+  if(typeof recordServerAudit==='function')recordServerAudit(result,audit)
   if(run===target){draw();toast('AI 语义审查与总结已更新（'+elapsed+'s）')}
   return result
  }catch(e){
   if(run!==target)return result
   stopAiTick()
-  result.ai={label,error:controller.signal.aborted?'已取消语义审查，保留本地初筛结果':e.message}
+  const msg=controller.signal.aborted?'已取消语义审查，保留本地初筛结果':e.message
+  if(typeof logAudit==='function')logAudit(controller.signal.aborted?'取消 AI 审查':'AI 审查失败',msg,result)
+  result.ai={label,error:msg}
   draw()
   return result
  }finally{stopAiTick();if(aiController===controller)aiController=null}
@@ -212,6 +218,8 @@ function modelNotice(){
  if(run.ai.partial)return '<div class="aiNotice warn">'+esc(run.ai.label)+' · 未完成全图核验，已保留本地结果。'+esc(run.ai.partial)+'</div>'
  const mcpBadge=run.ai.mcpQueried?`　·　MCP 检索 ${run.ai.mcpRefs?.length||0} 条实时资料${run.ai.mcpErrors?.length?'（'+run.ai.mcpErrors.length+' 项失败）':''}`:'　·　未连接在线 MCP（仅引用本地规则库）'
  const detailBtn=run.ai.mcpQueried?' '+btn('查看检索明细','showMcpDetails()','accent'):''
+ const expBadge=run.ai.expCount?`　·　已注入 ${run.ai.expCount} 条过审经验`:''
+ const auditBtn=typeof showAuditTrail==='function'?' '+btn('审计轨迹','showAuditTrail()','outline'):''
  const timeBadge=run.ai.elapsed?`　·　耗时 ${run.ai.elapsed}s`:''
- return `<div class="aiNotice bar ${run.ai.error?'warn':'done'}">${I('bot')}<span class="grow"> ${esc(run.ai.label)}　${run.ai.error?'仅本地结果 · '+esc(run.ai.error):'语义审查完成 · '+run.ai.count+' 个模型提示'+timeBadge+mcpBadge}</span>${detailBtn}</div>`
+ return `<div class="aiNotice bar ${run.ai.error?'warn':'done'}">${I('bot')}<span class="grow"> ${esc(run.ai.label)}　${run.ai.error?'仅本地结果 · '+esc(run.ai.error):'语义审查完成 · '+run.ai.count+' 个模型提示'+timeBadge+mcpBadge+expBadge}</span>${detailBtn}${auditBtn}</div>`
 }

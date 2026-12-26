@@ -117,6 +117,7 @@ function reportLines(info=project){
    add('Live MCP References:')
    for(const r of mcpLawRefs)add('• ['+r.server+' · '+r.label+'] '+r.excerpt)
   }
+  if(typeof auditReportLines==='function')for(const l of auditReportLines(true))add(l.text,l.level)
   add('This report is AI-generated for reference only and may contain errors.')
   return lines
  }
@@ -285,6 +286,7 @@ function reportLines(info=project){
    add('• ［'+r.server+' · '+r.label+'］'+r.excerpt)
   }
  }
+ if(typeof auditReportLines==='function')for(const l of auditReportLines(false))add(l.text,l.level)
  add('本报告由AI生成，AI可能会出错，仅供参考。')
  return lines
 }
@@ -303,7 +305,7 @@ async function report(){
   const tag=level===1?'h2':level===2?'h3':'p'
   return '<'+tag+'>'+esc(text)+'</'+tag+'>'
  }).join('')
- dialog('报告预览','<div class="doc report">'+body+reportPages.map(p=>'<div class="proofPage">'+esc(p.caption)+'<img src="'+p.url+'"></div>').join('')+'</div><br><div class="row wrap">'+btn(I('printer')+' 打印 / 存为 PDF','printReport()','outline')+btn(I('download')+' 下载 Word','downloadWord()','primary')+'</div>')
+ dialog('报告预览','<div class="doc report">'+body+reportPages.map(p=>'<div class="proofPage">'+esc(p.caption)+'<img src="'+p.url+'"></div>').join('')+'</div><br><div class="bar wrap"><label class="inlineCheck"><input type="checkbox" '+(run.includeAudit?'checked':'')+' onchange="run.includeAudit=this.checked;report()"> 附入 AI/MCP 审计轨迹附录</label><div class="row wrap">'+btn(I('printer')+' 打印 / 存为 PDF','printReport()','outline')+btn(I('download')+' 下载 Word','downloadWord()','primary')+'</div></div>')
 }
 async function printReport(){
  $('#paper').innerHTML=modal.querySelector('.doc').innerHTML

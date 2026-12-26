@@ -21,7 +21,7 @@ function dialog(title,body){
  modal.scrollTop=0
 }
 function go(v){
- if(!run&&v!=='rules'&&v!=='stats'&&v!=='team'&&v!=='projects'&&v!=='input'&&v!=='mcp'&&v!=='models')return toast('请先输入文案并开始审查')
+ if(!run&&v!=='rules'&&v!=='stats'&&v!=='team'&&v!=='projects'&&v!=='input'&&v!=='mcp'&&v!=='models'&&v!=='batch'&&v!=='experience')return toast('请先输入文案并开始审查')
  view=v;draw();window.scrollTo(0,0)
 }
 function draw(){
@@ -33,14 +33,14 @@ function draw(){
  const steps=[['input','文案输入'],['review','宣称核验'],['proof','证据核验'],['edit','改写稿']]
  main.innerHTML=`<aside class="rail stack" aria-label="主导航">
  <div class="railHead"><span class="railBrand"><span class="logo">${I('shield-check')}</span><span class="railLabel"><b>明鉴</b><small class="railSub">Adverica</small></span></span>${icon(railCollapsed?'chevron-right':'chevron-left','toggleRail()',railCollapsed?'展开侧边栏':'收起侧边栏','railToggle')}</div>
- ${group('工作台',item(I('scan-text'),'审查工作台',`go(${workbenchActive?`'${view}'`:(run?"'review'":"'input'")})`,'审查工作台',workbenchActive)+(hosted?item(I('list-checks'),'协作审批','openTeam()','协作审批',view==='team')+item(I('folder-open'),'项目档案','openProjects()','项目管理',view==='projects')+item(statsIcon,'审查看板','openStats()','审查数据看板',view==='stats'):''))}
- ${group('合规资产',item(I('book-open'),hosted?'规则管理':'规则库',hosted?'openRules()':'library()',hosted?'规则管理':'规则库',view==='rules')+item(I('file-check-2'),'导出报告','report()','审查报告'))}
+ ${group('工作台',item(I('scan-text'),'审查工作台',`go(${workbenchActive?`'${view}'`:(run?"'review'":"'input'")})`,'审查工作台',workbenchActive)+item(I('list-checks'),'批量审查',"go('batch')",'多物料批量矩阵审查',view==='batch')+(hosted?item(I('list-checks'),'协作审批','openTeam()','协作审批',view==='team')+item(I('folder-open'),'项目档案','openProjects()','项目管理',view==='projects')+item(statsIcon,'审查看板','openStats()','审查数据看板',view==='stats'):''))}
+ ${group('合规资产',item(I('book-open'),hosted?'规则管理':'规则库',hosted?'openRules()':'library()',hosted?'规则管理':'规则库',view==='rules')+item(I('sparkles'),'经验库',"go('experience')",'过审经验库',view==='experience')+item(I('file-check-2'),'导出报告','report()','审查报告'))}
  ${group('系统设置',item(I('bot'),'大模型配置',"go('models')",'大模型供应商',view==='models')+item(I('plug'),'外部集成',"go('mcp')",'MCP 接口',view==='mcp'))}
  <div class="grow"></div>${langToggle()}<hr>
  <div class="railGroup railFoot">${item(I('circle-help'),'审查说明','help()','审查说明')}${item(I('trash-2'),'清空本次','clearAll()','清空本次审查')}</div></aside>
- <div class="cGrid stack">${view==='rules'?rulesPage():view==='stats'?statsPage():view==='team'?teamPage():view==='projects'?projectPage():view==='models'?modelPage():view==='mcp'?mcpPage():`<div class="cHead"><div class="row" style="min-width:0"><b class="wordmark">明鉴 Adverica</b>${I('chevron-right')}<span class="clip">${view==='input'?'广告合规工作台':esc(field.title)}</span></div>
+ <div class="cGrid stack">${view==='rules'?rulesPage():view==='stats'?statsPage():view==='team'?teamPage():view==='projects'?projectPage():view==='models'?modelPage():view==='mcp'?mcpPage():view==='batch'?batchPage():view==='experience'?experiencePage():`<div class="cHead"><div class="row" style="min-width:0"><b class="wordmark">明鉴 Adverica</b>${I('chevron-right')}<span class="clip">${view==='input'?'广告合规工作台':esc(field.title)}</span></div>
  <div class="seg">${steps.map(([v,t])=>btn(t,`go('${v}')`,v===view?'on':'')).join('')}</div>
- <div class="row" style="justify-content:end">${view==='input'?modeButton()+btn(I('plug')+' MCP 接口',"go('mcp')",'outline'):btn(I('list-checks')+' 核验清单','checklist()','outline')}${view==='input'?'':btn(I('download')+' 导出报告','report()','primary')}</div></div><hr>
+ <div class="row" style="justify-content:end">${view==='input'?modeButton()+btn(I('plug')+' MCP 接口',"go('mcp')",'outline'):btn(I('shield-check')+' 审计轨迹','showAuditTrail()','outline')+btn(I('list-checks')+' 核验清单','checklist()','outline')}${view==='input'?'':btn(I('download')+' 导出报告','report()','primary')}</div></div><hr>
  ${hosted?projectBar():''}
  ${view==='input'?inputUI():view==='review'?modelNotice()+reviewUI():view==='proof'?proofUI():editUI()}`}
  <div class="bar muted"><span>© 2026 Tim Cheung · MITNC-1.0</span>${btn('规则初筛，发布前请人工核验 '+I('circle-help'),'help()','muted')}</div></div>`
@@ -121,6 +121,7 @@ async function beginReview(){
  if(run&&run.dirty&&!confirm('新审查会替换当前复核记录，请先导出需要保留的报告。继续吗？'))return
  const base=analyze(input)
  finishReview(base)
+ if(typeof logAudit==='function')logAudit('启动本地规则审查',`${profiles[input.profile][0]} · 规则库 v${book.version} · 命中 ${run.items.length} 片段`)
  index=ri=0;summary=false;go('review')
  if(i>=0)intelligentReview(run,i)
 }
@@ -152,7 +153,7 @@ function reviewUI(){
  <div class="tabs">${sel.hits.map((r,i)=>btn(r.id+' '+r.name,`pick(${index},${i})`,r===z?'on':'')).join('')}</div></article>${run.media?'':'<span class="bridge">'+I('arrow-left-right')+'</span>'}</div>
  <section class="panel pad stack rewrite">${sel.ai?'<div class="aiNotice"><b>模型提示 · '+sel.ai.rules.join(' / ')+'</b>　'+esc(sel.ai.reason)+'</div>':''}<div class="bar"><h2 class="row">${I('sparkles')} ${sel.ai?'模型改写建议':'本地改写建议'}</h2><span class="muted">${sel.visual?'画面整改意见，不改动原文件':'按整段替换，可直接编辑　·　需核实产品实际功效'}</span></div>
  <div class="row"><input class="grow" aria-label="改写建议" id="rewrite" maxlength="6000" value="${esc(chosen)}" placeholder="建议删除此片段，或输入替代表述" oninput="current().proposed=this.value">${icon('refresh-cw','alternate()','换一句','outline')}${icon('copy',"copyValue($('#rewrite').value)",'复制建议','outline')}</div>
- <div class="bar"><span class="sub clip">${esc(sel.decision||'尚未处理')}　${esc(sel.note)}</span><div class="row wrap">${btn(I('pencil-line')+' 复核意见','note()','outline')}${sel.decision?btn('撤销处理',"decideItem('')",'outline'):btn('忽略误报',"decideItem('已忽略')",'outline')}${btn('确认风险',"decideItem('已确认')",'outline')}${btn(I('check')+' 采纳改写',"decideItem('已采纳')",'primary')}${btn('看改写稿 '+I('arrow-right'),"go('edit')")}</div></div></section>`
+ <div class="bar"><span class="sub clip">${esc(sel.decision||'尚未处理')}　${esc(sel.note)}</span><div class="row wrap">${btn(I('pencil-line')+' 复核意见','note()','outline')}${btn(I('sparkles')+' 沉淀为经验','promoteToExperience()','outline')}${sel.decision?btn('撤销处理',"decideItem('')",'outline'):btn('忽略误报',"decideItem('已忽略')",'outline')}${btn('确认风险',"decideItem('已确认')",'outline')}${btn(I('check')+' 采纳改写',"decideItem('已采纳')",'primary')}${btn('看改写稿 '+I('arrow-right'),"go('edit')")}</div></div></section>`
 }
 function fullText(){
  const it=current(),t=run.input.text
@@ -168,11 +169,13 @@ function alternate(){
 function decideItem(s){
  const it=current(),v=$('#rewrite').value.trim()
  if(s==='已采纳'&&!v&&!confirm('采纳后将删除整个选中片段，是否继续？'))return
- it.decision=s;it.replacement=s==='已采纳'?v:null;if(s==='已采纳')it.proposed=v;run.dirty=true;draw()
+ it.decision=s;it.replacement=s==='已采纳'?v:null;if(s==='已采纳')it.proposed=v;run.dirty=true
+ if(typeof logAudit==='function')logAudit(s||'撤销处理',`「${it.q}」`+(s==='已采纳'&&v?' → '+v.slice(0,60):''))
+ draw()
  toast(s==='已采纳'?'已更新改写稿，原文风险保留':s||'已撤销处理')
 }
 function note(){
- dialog('复核意见','<textarea id="memo" maxlength="1200" rows="5">'+esc(current().note)+'</textarea>'+btn('保存意见',"current().note=$('#memo').value;run.dirty=true;modal.close();draw()",'primary'))
+ dialog('复核意见','<textarea id="memo" maxlength="1200" rows="5">'+esc(current().note)+'</textarea>'+btn('保存意见',"current().note=$('#memo').value;run.dirty=true;if(typeof logAudit==='function')logAudit('保存复核意见','「'+current().q+'」'+current().note.slice(0,60));modal.close();draw()",'primary'))
 }
 function editUI(){
  const out=revised(run)

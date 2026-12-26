@@ -38,9 +38,9 @@ function draw(){
  ${group('系统设置',item(I('bot'),'大模型配置',"go('models')",'大模型供应商',view==='models')+item(I('plug'),'外部集成',"go('mcp')",'MCP 接口',view==='mcp'))}
  <div class="grow"></div>${langToggle()}<hr>
  <div class="railGroup railFoot">${item(I('circle-help'),'审查说明','help()','审查说明')}${item(I('trash-2'),'清空本次','clearAll()','清空本次审查')}</div></aside>
- <div class="cGrid stack">${view==='rules'?rulesPage():view==='stats'?statsPage():view==='team'?teamPage():view==='projects'?projectPage():view==='models'?modelPage():view==='mcp'?mcpPage():view==='batch'?batchPage():view==='experience'?experiencePage():`<div class="cHead"><div class="row" style="min-width:0"><b class="wordmark">明鉴 Adverica</b>${I('chevron-right')}<span class="clip">${view==='input'?'广告合规工作台':esc(field.title)}</span></div>
+ <div class="cGrid stack">${view==='rules'?rulesPage():view==='stats'?statsPage():view==='team'?teamPage():view==='projects'?projectPage():view==='models'?modelPage():view==='mcp'?mcpPage():view==='batch'?batchPage():view==='experience'?experiencePage():`<div class="cHead"><div class="row" style="min-width:0"><span class="microMeta">PLAYBOOK v${esc(book.version)}</span><span class="clip cTitle">${view==='input'?'广告合规工作台':esc(field.title)}</span></div>
  <div class="seg">${steps.map(([v,t])=>btn(t,`go('${v}')`,v===view?'on':'')).join('')}</div>
- <div class="row" style="justify-content:end">${view==='input'?modeButton()+btn(I('plug')+' MCP 接口',"go('mcp')",'outline'):btn(I('shield-check')+' 审计轨迹','showAuditTrail()','outline')+btn(I('list-checks')+' 核验清单','checklist()','outline')}${view==='input'?'':btn(I('download')+' 导出报告','report()','primary')}</div></div><hr>
+ <div class="row" style="justify-content:end">${btn(I('search')+' <kbd>⌘K</kbd>','openCmdk()','cmdkTrigger','命令面板')}${view==='input'?modeButton()+btn(I('plug')+' MCP',"go('mcp')",'outline'):btn(I('shield-check')+' 审计','showAuditTrail()','outline','AI/MCP 审计轨迹')+btn(I('list-checks')+' 清单','checklist()','outline','产品与包装核验清单')}${view==='input'?'':btn(I('download')+' 导出报告','report()','primary')}</div></div><hr>
  ${hosted?projectBar():''}
  ${view==='input'?inputUI():view==='review'?modelNotice()+reviewUI():view==='proof'?proofUI():editUI()}`}
  <div class="bar muted"><span>© 2026 Tim Cheung · MITNC-1.0</span>${btn('规则初筛，发布前请人工核验 '+I('circle-help'),'help()','muted')}</div></div>`

@@ -13,7 +13,7 @@ const BATCH_SAMPLES=[
  {title:'儿童草莓牙膏-包装主视觉',profile:'TK',text:'食品级配方可食用，强效美白抗敏感，6岁以下宝宝适用。'},
  {title:'浓缩酵素洗衣液-电商长图',profile:'F',text:'1瓶顶3瓶，除菌率99.9%，病毒灭活，温和无磷无荧光剂，婴幼儿衣物适用。'}
 ]
-let batchRows=[]
+let batchRows=[],batchFilter='ALL',batchSearch='',batchSelected=new Set()
 function evalBatchRow(row){
  const res=analyze({profile:row.profile,title:row.title,text:row.text})
  const buckets={abs:[],med:[],proof:[],special:[],other:[]}
@@ -32,6 +32,7 @@ function evalBatchRow(row){
  row.result={res,buckets,worst,hitsCount:res.items.reduce((n,i)=>n+i.hits.length,0)}
 }
 function loadBatchSamples(){
+ batchSelected.clear()
  batchRows=BATCH_SAMPLES.map((s,i)=>({id:'b-'+Date.now()+'-'+i,title:s.title,profile:s.profile,text:s.text,reviewed:false,result:null}))
  batchRows.forEach(evalBatchRow)
  draw()
@@ -143,24 +144,98 @@ function cellPill(entries){
  return `<span class="pill ${cls}">${entries.length} 项</span>`
 }
 function clearBatch(){
- if(confirm('清空所有批量物料？')){batchRows=[];draw()}
+ if(confirm('清空所有批量物料？')){batchRows=[];batchSelected.clear();draw()}
+}
+function filteredBatchRows(){
+ const q=batchSearch.trim().toLowerCase()
+ return batchRows.filter(r=>{
+  if(batchFilter==='BLOCK'&&r.result?.worst!=='BLOCK')return false
+  if(batchFilter==='PROOF'&&r.result?.worst!=='PROOF')return false
+  if(batchFilter==='REVIEW'&&r.result?.worst!=='REVIEW')return false
+  if(batchFilter==='DONE'&&!r.reviewed)return false
+  if(batchFilter==='TODO'&&r.reviewed)return false
+  if(q&&!(r.title+' '+r.text+' '+(profiles[r.profile]?.[0]||'')).toLowerCase().includes(q))return false
+  return true
+ })
+}
+function onBatchSearch(el){
+ const pos=el.selectionStart||el.value.length
+ batchSearch=el.value
+ draw()
+ const next=$('.batchSearchInput')
+ if(next){next.focus();next.setSelectionRange(pos,pos)}
+}
+function toggleBatchSelect(id,checked){
+ if(checked)batchSelected.add(id);else batchSelected.delete(id)
+ draw()
+}
+function toggleBatchSelectAll(checked){
+ const rows=filteredBatchRows()
+ if(checked)rows.forEach(r=>batchSelected.add(r.id))
+ else rows.forEach(r=>batchSelected.delete(r.id))
+ draw()
+}
+function bulkMarkReviewed(val){
+ for(const r of batchRows)if(batchSelected.has(r.id))r.reviewed=val
+ toast((val?'已标记核验 ':'已取消核验 ')+batchSelected.size+' 条')
+ batchSelected.clear();draw()
+}
+function bulkChangeProfile(prof){
+ if(!prof||!profiles[prof])return
+ for(const r of batchRows)if(batchSelected.has(r.id)){r.profile=prof;evalBatchRow(r)}
+ toast('已批量更新 '+batchSelected.size+' 条品类并重筛')
+ batchSelected.clear();draw()
+}
+function bulkRemoveBatch(){
+ if(!confirm('确定移除已选中的 '+batchSelected.size+' 条物料？'))return
+ batchRows=batchRows.filter(r=>!batchSelected.has(r.id))
+ batchSelected.clear();draw()
+}
+function exportSelectedBatchCsv(){
+ const saved=batchRows
+ batchRows=saved.filter(r=>batchSelected.has(r.id))
+ try{exportBatchCsv()}finally{batchRows=saved}
 }
 function batchPage(){
- const highCnt=batchRows.filter(r=>r.result?.worst==='BLOCK').length
+ const total=batchRows.length
+ const blockCnt=batchRows.filter(r=>r.result?.worst==='BLOCK').length
+ const proofCnt=batchRows.filter(r=>r.result?.worst==='PROOF').length
+ const revCnt=batchRows.filter(r=>r.result?.worst==='REVIEW').length
+ const clearCnt=Math.max(0,total-blockCnt-proofCnt-revCnt)
  const doneCnt=batchRows.filter(r=>r.reviewed).length
- const table=batchRows.length
-  ?`<div class="panel batchWrap"><table class="batchTable"><thead><tr><th class="colPin">物料 / SKU</th><th>品类</th><th>综合风险</th>${BATCH_COLS.map(c=>`<th>${c.label}</th>`).join('')}<th>核验</th><th>操作</th></tr></thead>
-  <tbody>${batchRows.map(r=>`<tr class="${r.reviewed?'isReviewed':''}">
+ const shown=filteredBatchRows()
+ const allShownSelected=shown.length>0&&shown.every(r=>batchSelected.has(r.id))
+ const riskStrip=total?`<div class="riskStrip" role="img" aria-label="风险分布">
+  ${blockCnt?`<i class="segBlock" style="width:${100*blockCnt/total}%" title="高危 ${blockCnt}"></i>`:''}
+  ${proofCnt?`<i class="segProof" style="width:${100*proofCnt/total}%" title="需补证 ${proofCnt}"></i>`:''}
+  ${revCnt?`<i class="segReview" style="width:${100*revCnt/total}%" title="待核验 ${revCnt}"></i>`:''}
+  ${clearCnt?`<i class="segClear" style="width:${100*clearCnt/total}%" title="未命中 ${clearCnt}"></i>`:''}
+ </div>`:''
+ const filterBar=total?`<div class="bar wrap batchToolbar">
+  <div class="seg filterPills">${[['ALL','全部 '+total],['BLOCK','高危 '+blockCnt],['PROOF','补证 '+proofCnt],['REVIEW','待核 '+revCnt],['TODO','未核验 '+(total-doneCnt)],['DONE','已锁定 '+doneCnt]].map(([k,lbl])=>btn(lbl,`batchFilter='${k}';draw()`,batchFilter===k?'on':'')).join('')}</div>
+  <input class="batchSearchInput" placeholder="搜索物料名、关键词或品类…" value="${esc(batchSearch)}" oninput="onBatchSearch(this)">
+ </div>`:''
+ const colTotals=BATCH_COLS.map(c=>shown.reduce((n,r)=>n+(r.result?.buckets?.[c.id]?.length||0),0))
+ const table=total
+  ?`<div class="panel batchWrap"><table class="batchTable"><thead><tr><th class="colCheck"><input type="checkbox" aria-label="全选" ${allShownSelected?'checked':''} onchange="toggleBatchSelectAll(this.checked)"></th><th class="colPin">物料 / SKU</th><th>品类</th><th>综合风险</th>${BATCH_COLS.map(c=>`<th>${c.label}</th>`).join('')}<th>核验</th><th>操作</th></tr></thead>
+  <tbody>${shown.length?shown.map(r=>`<tr class="${r.reviewed?'isReviewed':''} ${batchSelected.has(r.id)?'isSelected':''}">
+   <td class="colCheck"><input type="checkbox" aria-label="选择 ${esc(r.title)}" ${batchSelected.has(r.id)?'checked':''} onchange="toggleBatchSelect('${esc(r.id)}',this.checked)"></td>
    <td class="colPin"><b>${esc(r.title)}</b><small class="clip" style="max-width:210px" title="${esc(r.text)}">${esc(r.text)}</small></td>
    <td><select aria-label="品类" onchange="changeBatchProfile('${esc(r.id)}',this.value)">${Object.entries(profiles).map(([k,[n]])=>`<option value="${k}" ${r.profile===k?'selected':''}>${k} · ${n}</option>`).join('')}</select></td>
    <td>${pill(r.result?.worst||'CLEAR')}</td>
    ${BATCH_COLS.map(c=>`<td><button type="button" class="cellBtn" onclick="openBatchCell('${esc(r.id)}','${c.id}')">${cellPill(r.result?.buckets?.[c.id]||[])}</button></td>`).join('')}
    <td><label class="inlineCheck" style="justify-content:center"><input type="checkbox" ${r.reviewed?'checked':''} onchange="toggleBatchReviewed('${esc(r.id)}',this.checked)"></label></td>
    <td><div class="row" style="gap:4px">${btn('精审',`openBatchInWorkbench('${esc(r.id)}')`,'outline')}${icon('trash-2',`removeBatchRow('${esc(r.id)}')`,'移除')}</div></td>
-  </tr>`).join('')}</tbody></table></div>`
-  :`<article class="panel pad stack" style="align-items:center;padding:42px 20px;text-align:center"><h2>多物料矩阵批量审查（Tabular Review）</h2><p class="muted">一行一个 SKU / 海报 / 详情页文案，一列一个合规风险维度。点击任意单元格下钻查看原文定位、法条依据与改写建议。</p><div class="row wrap">${btn('加载 5 条示例物料','loadBatchSamples()','outline')}${btn(I('plus')+' 粘贴批量文案','addBatchDialog()','primary')}</div></article>`
- return `<div class="cHead"><div class="row"><b>明鉴 Adverica</b>${I('chevron-right')} 批量审查</div><div></div>
+  </tr>`).join(''):`<tr><td colspan="${BATCH_COLS.length+6}" class="muted" style="text-align:center;padding:28px">无符合当前筛选条件的物料</td></tr>`}</tbody>
+  <tfoot><tr><td></td><td class="colPin"><b>合计 ${shown.length} 条物料</b></td><td class="muted">${shown.length} SKU</td><td class="muted">${shown.filter(r=>r.result?.worst==='BLOCK').length} 高危</td>${colTotals.map(t=>`<td class="muted" style="text-align:center">${t||'—'}</td>`).join('')}<td class="muted" style="text-align:center">${shown.filter(r=>r.reviewed).length}/${shown.length}</td><td></td></tr></tfoot></table></div>`
+  :`<article class="panel pad stack emptyState"><h2>多物料矩阵批量审查</h2><p class="dualCopy"><b>一行一个 SKU / 海报</b>，一列一个合规风险维度。点击任意命中格下钻原文定位与法条依据，全程约 30 秒即可完成整批初筛。</p><div class="row wrap">${btn(I('plus')+' 粘贴批量文案','addBatchDialog()','primary')}${btn('加载 5 条示例物料','loadBatchSamples()','outline')}</div></article>`
+ const bulkBar=batchSelected.size?`<div class="bulkBar" role="region" aria-label="批量操作"><span>已选 <b>${batchSelected.size}</b> 条</span>
+  ${btn('标为已核验','bulkMarkReviewed(true)','bulkBtn')}${btn('取消核验','bulkMarkReviewed(false)','bulkBtn')}
+  <select class="bulkSel" aria-label="批量修改品类" onchange="bulkChangeProfile(this.value);this.value=''"><option value="">批量改品类…</option>${Object.entries(profiles).map(([k,[n]])=>`<option value="${k}">${k} · ${n}</option>`).join('')}</select>
+  ${btn('导出所选','exportSelectedBatchCsv()','bulkBtn')}${btn('删除','bulkRemoveBatch()','bulkBtn danger')}
+  ${icon('x','batchSelected.clear();draw()','取消选择','bulkBtn')}</div>`:''
+ return `<div class="cHead"><div class="row"><span class="microMeta">TABULAR · ${total} SKUs</span><b>批量审查</b></div><div></div>
  <div class="row" style="justify-content:end"><input id="batchImport" type="file" accept=".csv,.txt,text/csv,text/plain" hidden onchange="importBatchFile(this.files[0]);this.value=''">${btn('导入 CSV/TXT',"$('#batchImport').click()",'outline')}${btn(I('download')+' 导出矩阵 CSV','exportBatchCsv()','outline')}${btn(I('plus')+' 批量添加','addBatchDialog()','primary')}</div></div><hr>
- <div class="bar wrap"><div><h1>多物料批量矩阵审查</h1><small>共 ${batchRows.length} 条物料　·　高危 ${highCnt} 条　·　已核验锁定 ${doneCnt} / ${batchRows.length}</small></div>${batchRows.length?`<div class="row">${btn('重置示例','loadBatchSamples()','outline')}${btn('清空列表','clearBatch()','outline')}</div>`:''}</div>
- ${table}`
+ <div class="bar wrap"><div><h1>多物料批量矩阵审查</h1><small>共 ${total} 条物料　·　高危 ${blockCnt} 条　·　已核验锁定 ${doneCnt} / ${total}</small></div>${total?`<div class="row">${btn('重置示例','loadBatchSamples()','outline')}${btn('清空列表','clearBatch()','outline')}</div>`:''}</div>
+ ${riskStrip}${filterBar}${table}${bulkBar}`
 }

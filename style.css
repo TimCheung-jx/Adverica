@@ -306,9 +306,7 @@ button.outline:hover,.samples button:hover{background:#f0efff;color:#4639bd;bord
 button:active:not(:disabled){transform:translateY(1px)}
 button[aria-busy=true]{cursor:wait;opacity:.7}
 .rail{background:linear-gradient(175deg,#3d34ae,#6557e3);scrollbar-width:none}
-.rail button:hover,.rail button:focus-visible{color:white;background:#ffffff26}
-.rail button.on{color:var(--a);background:white}
-.rail button:focus-visible{outline-color:white}
+.rail button:focus-visible{outline-color:var(--a)}
 @media(min-width:931px) and (min-height:800px){
  .rail{overflow:visible;gap:10px}
  .rail button{position:relative}
@@ -529,3 +527,79 @@ dialog:has(.auditModal){width:min(900px,95vw)}
 .batchTable select{padding:5px 7px;font-size:12px}
 .cellBtn{padding:4px 8px;border-radius:8px;width:100%;justify-content:center}
 .cellBtn:hover{background:var(--p)}
+
+/* === Desktop Frontend Design P0/P1 Polish === */
+:root{
+ --canvas:#f4f5fa;--surface:#ffffff;--hairline:rgba(15,23,42,.075);
+ --shadow-soft:0 4px 20px -2px rgba(15,23,42,.05);
+ --ease:cubic-bezier(.2,.8,.2,1);
+}
+button,select,a,.flow button,.panel{transition:background-color .16s var(--ease),color .16s var(--ease),border-color .16s var(--ease),box-shadow .18s var(--ease),transform .14s var(--ease)}
+.pill{border:1px solid color-mix(in srgb,currentColor 14%,transparent)}
+.panel{border:1px solid var(--hairline);box-shadow:var(--shadow-soft)}
+.microMeta{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#64748b;background:#edf0f6;border:1px solid var(--hairline);padding:2px 7px;border-radius:6px;white-space:nowrap;flex:none}
+.cTitle{font-size:14px;font-weight:650;color:#111827}
+.cmdkTrigger{background:#f1f3f9;border:1px solid var(--hairline);color:#64748b;padding:5px 9px;gap:5px;border-radius:8px;font-size:12px}
+.cmdkTrigger:hover{background:#e7eaf4;color:#1e293b}
+.cmdkTrigger kbd{font-size:10.5px;padding:1px 4px;border-bottom-width:1px;background:#fff}
+
+/* Tighter flow cards so review workspace has generous height */
+.flow{gap:8px;padding:2px;margin:-2px}
+.flow button{padding:9px 11px;min-width:152px;border-radius:10px}
+.flow h3{font-size:12.5px;margin:6px 0 2px;line-height:1.35}
+.flow small{font-size:11px}
+
+/* Floating frosted glass HUD inside dark image viewport */
+.viewerWrap{position:relative;border-radius:12px;overflow:hidden;background:#18181b}
+.viewerWrap .viewer{border-radius:0}
+.viewerHud{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:2px;padding:4px 6px;border-radius:9999px;background:rgba(24,24,27,.78);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 8px 24px rgba(0,0,0,.35);z-index:3}
+.viewerHud .hudBtn{color:#f4f4f5;font-size:11.5px;font-weight:500;padding:4px 9px;border-radius:9999px;white-space:nowrap}
+.viewerHud .hudBtn:hover{background:rgba(255,255,255,.14);color:#fff;filter:none}
+.hudSep{width:1px;height:14px;background:rgba(255,255,255,.18);margin:0 3px}
+.bound{border:1.5px solid var(--mark);background:color-mix(in srgb,var(--mark) 10%,transparent)}
+.bound.focus{box-shadow:0 0 0 2px rgba(255,255,255,.92),0 0 0 4px var(--mark),0 0 18px color-mix(in srgb,var(--mark) 45%,transparent)}
+
+/* Dual-tone empty states & tabular review polish */
+.emptyState{align-items:center;padding:46px 24px;text-align:center}
+.dualCopy{max-width:480px;color:#64748b;font-size:13px;line-height:1.7}
+.dualCopy b{color:#111827;font-weight:600}
+.riskStrip{display:flex;height:7px;border-radius:9999px;overflow:hidden;background:#e9ecf4;gap:2px}
+.riskStrip i{display:block;height:100%;transition:width .25s var(--ease)}
+.segBlock{background:#e11d48}.segProof{background:#d97706}.segReview{background:#4f46e5}.segClear{background:#10b981}
+.batchToolbar{gap:10px}
+.filterPills{padding:3px;gap:2px}
+.filterPills button{padding:5px 10px;font-size:12px}
+.batchSearchInput{width:240px;padding:7px 11px;font-size:12.5px}
+.colCheck{width:36px;text-align:center!important}
+.colCheck input{width:15px;height:15px;accent-color:var(--a);cursor:pointer}
+.batchTable tr.isSelected td{background:#f5f4ff}
+.batchTable tr.isSelected td.colPin{background:#f5f4ff}
+.batchTable tfoot td{position:sticky;bottom:0;background:#f7f8fc;border-top:1px solid var(--hairline);border-bottom:none;font-size:12px;padding:10px}
+.bulkBar{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:8px 12px 8px 16px;border-radius:9999px;background:#18181b;color:#f4f4f5;box-shadow:0 16px 40px rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.12);z-index:20;font-size:12.5px;white-space:nowrap}
+.bulkBar b{color:#a5b4fc}
+.bulkBar .bulkBtn{color:#e4e4e7;padding:5px 10px;border-radius:9999px;font-size:12px}
+.bulkBar .bulkBtn:hover{background:rgba(255,255,255,.14);color:#fff;filter:none}
+.bulkBar .bulkBtn.danger{color:#fda4af}
+.bulkBar .bulkBtn.danger:hover{background:rgba(244,63,94,.22);color:#fff}
+.bulkSel{background:rgba(255,255,255,.1);color:#f4f4f5;border:1px solid rgba(255,255,255,.16);border-radius:9999px;padding:4px 10px;font-size:12px}
+.bulkSel option{color:#111827;background:#fff}
+
+/* ⌘K Command Palette */
+.cmdkOverlay{position:fixed;inset:0;background:rgba(15,23,42,.38);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:flex;align-items:flex-start;justify-content:center;padding-top:12vh;z-index:60}
+.cmdkBox{width:min(600px,92vw);background:#fff;border:1px solid var(--hairline);border-radius:16px;box-shadow:0 24px 64px rgba(15,23,42,.24);overflow:hidden;display:flex;flex-direction:column}
+.cmdkHead{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid var(--hairline);color:#64748b}
+.cmdkHead input{border:none;padding:0;font-size:14.5px;outline:none;background:transparent;color:#111827;box-shadow:none}
+.cmdkHead kbd{font-size:10.5px;padding:2px 6px}
+.cmdkList{max-height:380px;overflow:auto;padding:6px}
+.cmdkGroup{font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#94a3b8;padding:8px 10px 4px}
+.cmdkItem{width:100%;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;text-align:left;color:#1e293b}
+.cmdkItem svg{color:#64748b;width:15px;height:15px}
+.cmdkItem b{display:block;font-size:13px;font-weight:550;line-height:1.35}
+.cmdkItem small{display:block;margin:0;font-size:11.5px;color:#64748b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmdkItem.on{background:#eef0ff;color:var(--a)}
+.cmdkItem.on svg{color:var(--a)}
+.cmdkEnter{font-size:11px;color:#94a3b8;opacity:0}
+.cmdkItem.on .cmdkEnter{opacity:1;color:var(--a)}
+.cmdkEmpty{padding:28px;text-align:center;color:#94a3b8;font-size:13px}
+.cmdkFoot{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-top:1px solid var(--hairline);background:#fafbff;font-size:11.5px;color:#64748b}
+.cmdkFoot kbd{font-size:10px;padding:1px 4px;margin:0 2px;background:#fff}

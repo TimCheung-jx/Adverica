@@ -177,8 +177,8 @@ function artwork(){
  const options=tiles.map((v,i)=>`<option value="${i}" ${i===pageIndex?'selected':''}>${tileLabel(v,i)} · ${run.items.filter(it=>it.tile===i).length} 项</option>`).join('')
  return `<article class="panel stack artPanel"><div class="bar"><h2 class="row">${I('scan-text')} 物料定位</h2>
  <select aria-label="切换页或切片" onchange="changeTile(+this.value)">${options}</select></div>
- <div class="viewer"><div class="frame" style="width:${Math.round(magnify*100)}%;aspect-ratio:${t.width}/${t.height}"><img alt="物料预览" src="${t.image}">${showBoxes?tileBoxes(pageIndex).map(boxUI).join(''):''}</div></div>
- <div class="bar"><div class="row">${btn('全图','fitArt()','outline')}${btn('−','zoomArt(-0.25)','outline','缩小')}${btn(Math.round(magnify*100)+'%','magnify=1;draw()','','恢复大小')}${btn('+','zoomArt(0.25)','outline','放大')}</div><div class="row">${btn(showBoxes?'隐藏标框':'显示标框','showBoxes=!showBoxes;draw()','outline')}${btn('识别文字','tileText()','outline')}</div></div>
+ <div class="viewerWrap"><div class="viewer"><div class="frame" style="width:${Math.round(magnify*100)}%;aspect-ratio:${t.width}/${t.height}"><img alt="物料预览" src="${t.image}">${showBoxes?tileBoxes(pageIndex).map(boxUI).join(''):''}</div></div>
+ <div class="viewerHud" role="toolbar" aria-label="画布工具">${btn('全图','fitArt()','hudBtn')}${btn('−','zoomArt(-0.25)','hudBtn','缩小')}${btn(Math.round(magnify*100)+'%','magnify=1;draw()','hudBtn','恢复大小')}${btn('+','zoomArt(0.25)','hudBtn','放大')}<span class="hudSep"></span>${btn(showBoxes?'隐藏标框':'显示标框','showBoxes=!showBoxes;draw()','hudBtn')}${btn('OCR 文字','tileText()','hudBtn')}</div></div>
  <small>${esc(run.media.name)} · ${t.lines.length} 行　${t.lines.length?'':'未识别文字，请人工核对'}${current()?.tile===pageIndex?esc(locationText(current())):'本页无已定位风险'}</small></article>`
 }
 function fitArt(){

@@ -603,3 +603,84 @@ button,select,a,.flow button,.panel{transition:background-color .16s var(--ease)
 .cmdkEmpty{padding:28px;text-align:center;color:#94a3b8;font-size:13px}
 .cmdkFoot{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-top:1px solid var(--hairline);background:#fafbff;font-size:11.5px;color:#64748b}
 .cmdkFoot kbd{font-size:10px;padding:1px 4px;margin:0 2px;background:#fff}
+
+/* === P2: Theme toggle + Tiered Neo-Dark palette (#141414 -> #191919 -> #222222) === */
+.themeSwitch{display:flex;background:#eef0f6;border:1px solid #e2e5ef;border-radius:8px;padding:2px;gap:2px;margin:0 4px}
+.themeSwitch button{flex:1;padding:4px 8px;font-size:11.5px;font-weight:600;border-radius:6px;color:#657086}
+.themeSwitch button.on{background:#fff;color:var(--a);box-shadow:0 1px 3px #16223614}
+.themeSwitch button::after{content:none!important}
+body.rail-min .themeSwitch{display:none}
+
+html[data-theme="dark"] body,html[data-theme="dark"] body.C{
+ --canvas:#191919;--rail-bg:#141414;--surface:#222222;--surface-2:#2a2a2e;
+ --hairline:rgba(255,255,255,.085);--line:1px solid rgba(255,255,255,.085);
+ --a:#7c74ff;--p:rgba(124,116,255,.16);
+ --shadow-soft:0 4px 20px -2px rgba(0,0,0,.35);
+ background:#191919;color:#f4f4f5;color-scheme:dark;
+}
+html[data-theme="dark"] .rail{background:#141414;border-right:1px solid var(--hairline);color:#a1a1aa}
+html[data-theme="dark"] .railHead{border-bottom-color:var(--hairline)}
+html[data-theme="dark"] .railBrand,html[data-theme="dark"] .cTitle,html[data-theme="dark"] h1,html[data-theme="dark"] h2,html[data-theme="dark"] h3,html[data-theme="dark"] b{color:#f4f4f5}
+html[data-theme="dark"] .rail hr,html[data-theme="dark"] hr{border-top-color:var(--hairline)}
+html[data-theme="dark"] .rail .railItem{color:#b4b4bd}
+html[data-theme="dark"] .rail .railItem svg{color:#8b8b96}
+html[data-theme="dark"] .rail .railItem:hover{background:#232326;color:#f4f4f5}
+html[data-theme="dark"] .rail .railItem.on{background:rgba(124,116,255,.18);color:#c7c3ff}
+html[data-theme="dark"] .rail .railItem.on svg{color:#a8a2ff}
+html[data-theme="dark"] .rail .railToggle:hover{background:#26262a;color:#f4f4f5}
+html[data-theme="dark"] .panel,html[data-theme="dark"] details,html[data-theme="dark"] dialog,html[data-theme="dark"] .cmdkBox{background:#222222;border-color:var(--hairline);color:#f4f4f5}
+html[data-theme="dark"] .dialogHead{background:#222222;border-bottom-color:var(--hairline)}
+html[data-theme="dark"] .paper,html[data-theme="dark"] .inputs #scope,html[data-theme="dark"] .auditStats>div,html[data-theme="dark"] .auditTimeline,html[data-theme="dark"] .historyItem,html[data-theme="dark"] .proofFile,html[data-theme="dark"] .proofResults>div,html[data-theme="dark"] .actionPanel,html[data-theme="dark"] .channelCard,html[data-theme="dark"] .route div{background:#28282c;border-color:var(--hairline)}
+html[data-theme="dark"] .cGrid>section{background:#222222}
+html[data-theme="dark"] input,html[data-theme="dark"] textarea,html[data-theme="dark"] select,html[data-theme="dark"] .inputs textarea{background:#1b1b1e;border-color:rgba(255,255,255,.12);color:#f4f4f5}
+html[data-theme="dark"] .inputs textarea:focus{background:#1f1f23}
+html[data-theme="dark"] .outline{background:#26262a;border-color:rgba(255,255,255,.12);color:#e4e4e7}
+html[data-theme="dark"] .outline:hover,html[data-theme="dark"] .samples button:hover{background:#2f2f35;border-color:rgba(124,116,255,.45);color:#fff}
+html[data-theme="dark"] .seg,html[data-theme="dark"] .materialTabs,html[data-theme="dark"] .langSwitch,html[data-theme="dark"] .themeSwitch{background:#141414;border-color:var(--hairline)}
+html[data-theme="dark"] .seg button,html[data-theme="dark"] .materialTabs button,html[data-theme="dark"] .langSwitch button,html[data-theme="dark"] .themeSwitch button{color:#a1a1aa}
+html[data-theme="dark"] .seg .on,html[data-theme="dark"] .materialTabs .on,html[data-theme="dark"] .langSwitch .on,html[data-theme="dark"] .themeSwitch .on{background:#2c2c31;color:#f4f4f5;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+html[data-theme="dark"] .flow button{background:#222222;border-color:var(--hairline)}
+html[data-theme="dark"] .flow button.on{background:rgba(124,116,255,.16);border-color:#7c74ff}
+html[data-theme="dark"] .samples button,html[data-theme="dark"] .tabs button{background:#2a2a2e;color:#d4d4d8}
+html[data-theme="dark"] .samples .on,html[data-theme="dark"] .tabs .on{background:rgba(124,116,255,.22);color:#d7d4ff}
+html[data-theme="dark"] .dbTag,html[data-theme="dark"] .microMeta,html[data-theme="dark"] .cmdkTrigger{background:#2b2b30;color:#b4b4bd;border-color:var(--hairline)}
+html[data-theme="dark"] kbd{background:#18181b;border-color:rgba(255,255,255,.16);color:#d4d4d8}
+html[data-theme="dark"] .bridge{background:#26262a;border-color:var(--hairline);color:#a8a2ff}
+html[data-theme="dark"] p,html[data-theme="dark"] .sub,html[data-theme="dark"] .context{color:#c4c4cc}
+html[data-theme="dark"] small,html[data-theme="dark"] .muted{color:#8e8e98}
+html[data-theme="dark"] .dualCopy{color:#a1a1aa}
+html[data-theme="dark"] .dualCopy b{color:#f4f4f5}
+html[data-theme="dark"] .hint,html[data-theme="dark"] .mcpInfo{background:rgba(124,116,255,.14);color:#c7c3ff}
+html[data-theme="dark"] .aiNotice.live{background:rgba(124,116,255,.15);border-color:rgba(124,116,255,.32);color:#d8d5ff}
+html[data-theme="dark"] .aiNotice.done{background:rgba(16,185,129,.14);border-color:rgba(16,185,129,.3);color:#6ee7b7}
+html[data-theme="dark"] .aiNotice.warn{background:rgba(245,158,11,.14);color:#fcd34d}
+html[data-theme="dark"] .r0{--c:#fda4af;--t:rgba(225,29,72,.18);--m:#fb7185}
+html[data-theme="dark"] .r1{--c:#fcd34d;--t:rgba(217,119,6,.18);--m:#fbbf24}
+html[data-theme="dark"] .r2{--c:#a5b4fc;--t:rgba(79,70,229,.22);--m:#818cf8}
+html[data-theme="dark"] .r3{--c:#6ee7b7;--t:rgba(16,185,129,.16);--m:#34d399}
+html[data-theme="dark"] .r4{--c:#a1a1aa;--t:rgba(255,255,255,.07)}
+html[data-theme="dark"] .auditTable th,html[data-theme="dark"] .batchTable th,html[data-theme="dark"] .batchTable tfoot td,html[data-theme="dark"] .ruleHeader,html[data-theme="dark"] .groupLine.muted{background:#1c1c1f;color:#a1a1aa}
+html[data-theme="dark"] .batchTable .colPin{background:#222222}
+html[data-theme="dark"] .batchTable tr.isReviewed td,html[data-theme="dark"] .batchTable tr.isReviewed td.colPin{background:#1e1e21}
+html[data-theme="dark"] .batchTable tr.isSelected td,html[data-theme="dark"] .batchTable tr.isSelected td.colPin{background:#26243a}
+html[data-theme="dark"] .cmdkHead{border-bottom-color:var(--hairline)}
+html[data-theme="dark"] .cmdkHead input{background:transparent;color:#f4f4f5}
+html[data-theme="dark"] .cmdkItem{color:#e4e4e7}
+html[data-theme="dark"] .cmdkItem.on{background:rgba(124,116,255,.2);color:#d7d4ff}
+html[data-theme="dark"] .cmdkFoot{background:#1b1b1e;border-top-color:var(--hairline);color:#8e8e98}
+html[data-theme="dark"] .report h2{color:#f4f4f5;border-bottom-color:rgba(255,255,255,.25)}
+html[data-theme="dark"] .report h3{color:#e4e4e7;background:#28282c}
+html[data-theme="dark"] .report p{color:#c4c4cc}
+html[data-theme="dark"] .drop{background:#1c1c1f;border-color:rgba(124,116,255,.4);color:#a1a1aa}
+html[data-theme="dark"] .drop strong{color:#e4e4e7}
+html[data-theme="dark"] .statTile:not(:first-child){background:#222222}
+html[data-theme="dark"] .statTile:not(:first-child) strong,html[data-theme="dark"] .riskRing strong,html[data-theme="dark"] .scopeCounts b,html[data-theme="dark"] .auditStats b,html[data-theme="dark"] .expQuote{color:#f4f4f5}
+html[data-theme="dark"] .riskRing div{background:#222222}
+html[data-theme="dark"] .listrow:hover,html[data-theme="dark"] .ruleLine:not(.ruleHeader):hover{background:#2a2a30}
+html[data-theme="dark"] .rewrite input{background:#1b1b1e}
+@media print{
+ html[data-theme="dark"] body,html[data-theme="dark"] body.C{background:white!important;color:#111!important;color-scheme:light}
+ html[data-theme="dark"] .report h2{color:#000!important;border-bottom-color:#000!important}
+ html[data-theme="dark"] .report h3{color:#000!important;background:none!important}
+ html[data-theme="dark"] .report p{color:#111!important}
+}

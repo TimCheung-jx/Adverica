@@ -141,8 +141,8 @@ function experiencePage(){
    ${e.note?`<p class="muted">${esc(e.note)}</p>`:''}
    <div class="bar"><small>${(e.ruleIds||[]).length?'规则：'+esc(e.ruleIds.join(' / ')):'通用经验'}</small><small>${esc((e.updatedAt||'').slice(0,10))}</small></div>
   </article>`).join('')}</div>`
-  :`<article class="panel pad stack" style="align-items:center;padding:42px 20px;text-align:center"><h2>暂无匹配的过审经验</h2><p class="muted">在审查工作台处理风险片段后，点击「沉淀为经验」即可将团队口径加入此处，后续 AI 审查同品牌/品类时自动注入。</p>${btn(I('plus')+' 新增第一条经验','openExperienceEditor()','primary')}</article>`
- return `<div class="cHead"><div class="row"><b>明鉴 Adverica</b>${I('chevron-right')} 过审经验库</div><div></div>
+  :`<article class="panel pad stack emptyState"><h2>暂无匹配的过审经验</h2><p class="dualCopy">在审查工作台处理风险片段后，点击<b>「沉淀为经验」</b>即可将团队口径加入此处。下次审查同品牌/品类时自动注入大模型 Context。</p>${btn(I('plus')+' 新增第一条经验','openExperienceEditor()','primary')}</article>`
+ return `<div class="cHead"><div class="row"><span class="microMeta">MEMORY · ${experiences.length} LESSONS</span><b>过审经验库</b></div><div></div>
  <div class="row" style="justify-content:end">${btn('返回工作台',run?"go('review')":"go('input')",'outline')}<input id="expImport" type="file" accept=".json,application/json" hidden onchange="importExperience(this.files[0]);this.value=''">${btn('导入 JSON',"$('#expImport').click()",'outline')}${btn(I('download')+' 导出 JSON','exportExperience()','outline')}${btn(I('plus')+' 新增经验','openExperienceEditor()','primary')}</div></div><hr>
  <div class="bar wrap"><div><h1>品牌与品类过审经验库</h1><small>共 ${experiences.length} 条 · 审查同品牌/同品类时自动注入大模型 Context，让团队合规标准持续复利</small></div></div>
  <div class="row wrap"><input class="grow" style="max-width:340px" placeholder="搜索品牌、宣称、替换词或规则编号" value="${esc(expQuery)}" oninput="expQuery=this.value;draw()">

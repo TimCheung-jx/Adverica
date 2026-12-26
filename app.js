@@ -36,7 +36,7 @@ function draw(){
  ${group('工作台',item(I('scan-text'),'审查工作台',`go(${workbenchActive?`'${view}'`:(run?"'review'":"'input'")})`,'审查工作台',workbenchActive)+item(I('list-checks'),'批量审查',"go('batch')",'多物料批量矩阵审查',view==='batch')+(hosted?item(I('list-checks'),'协作审批','openTeam()','协作审批',view==='team')+item(I('folder-open'),'项目档案','openProjects()','项目管理',view==='projects')+item(statsIcon,'审查看板','openStats()','审查数据看板',view==='stats'):''))}
  ${group('合规资产',item(I('book-open'),hosted?'规则管理':'规则库',hosted?'openRules()':'library()',hosted?'规则管理':'规则库',view==='rules')+item(I('sparkles'),'经验库',"go('experience')",'过审经验库',view==='experience')+item(I('file-check-2'),'导出报告','report()','审查报告'))}
  ${group('系统设置',item(I('bot'),'大模型配置',"go('models')",'大模型供应商',view==='models')+item(I('plug'),'外部集成',"go('mcp')",'MCP 接口',view==='mcp'))}
- <div class="grow"></div>${langToggle()}<hr>
+ <div class="grow"></div>${themeToggle()}${langToggle()}<hr>
  <div class="railGroup railFoot">${item(I('circle-help'),'审查说明','help()','审查说明')}${item(I('trash-2'),'清空本次','clearAll()','清空本次审查')}</div></aside>
  <div class="cGrid stack">${view==='rules'?rulesPage():view==='stats'?statsPage():view==='team'?teamPage():view==='projects'?projectPage():view==='models'?modelPage():view==='mcp'?mcpPage():view==='batch'?batchPage():view==='experience'?experiencePage():`<div class="cHead"><div class="row" style="min-width:0"><span class="microMeta">PLAYBOOK v${esc(book.version)}</span><span class="clip cTitle">${view==='input'?'广告合规工作台':esc(field.title)}</span></div>
  <div class="seg">${steps.map(([v,t])=>btn(t,`go('${v}')`,v===view?'on':'')).join('')}</div>
@@ -275,4 +275,16 @@ window.addEventListener('beforeunload',e=>{
  const hasUnsavedDraft=draft.text.trim()&&!Object.values(profiles).some(a=>a[2]===draft.text)
  if(run?.dirty||hasUnsavedDraft){e.preventDefault();e.returnValue=''}
 })
+const THEME_KEY='mingjian-theme'
+let theme=(()=>{try{return localStorage.getItem(THEME_KEY)==='dark'?'dark':'light'}catch{return 'light'}})()
+function applyTheme(){document.documentElement.dataset.theme=theme}
+function setTheme(next){
+ theme=next==='dark'?'dark':'light'
+ try{localStorage.setItem(THEME_KEY,theme)}catch{}
+ applyTheme();draw()
+}
+function themeToggle(){
+ return `<div class="themeSwitch" role="group" aria-label="Theme"><button type="button" class="${theme==='light'?'on':''}" onclick="setTheme('light')">浅色</button><button type="button" class="${theme==='dark'?'on':''}" onclick="setTheme('dark')">暗色</button></div>`
+}
+applyTheme()
 if(hosted)initTeam();else draw()

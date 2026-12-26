@@ -45,7 +45,7 @@ function showAuditTrail(){
   ?`<div class="auditTimeline">${[...a.events].reverse().map(ev=>`<div class="auditEv"><span class="muted">${fmtTs(ev.ts)}</span><b>${esc(ev.action)}</b><span class="dbTag">${esc(ev.actor)}</span><span class="grow clip" title="${esc(ev.detail)}">${esc(ev.detail)}</span></div>`).join('')}</div>`
   :'<p class="muted">暂无操作事件。</p>'
  dialog('AI / MCP 审计轨迹',`<div class="stack auditModal">
-  <p class="muted">记录每次模型调用、MCP 检索、规则版本与人工复核决策；不含 API Key / Token 或原始鉴权头。</p>
+  <div class="bar wrap"><p class="muted">记录每次模型调用、MCP 检索、规则版本与人工复核决策；不含 API Key / Token 或原始鉴权头。</p><span class="microMeta">AUDIT · v${esc(a.ruleVersion)} · ${a.events.length} EVENTS</span></div>
   ${aiSummary}
   <h3>外部 MCP 工具调用明细</h3>${mcpRows}
   <h3>审查与人工决策时间线</h3>${evRows}

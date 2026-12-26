@@ -31,7 +31,8 @@ function buildCmdkItems(q){
   {group:'操作',title:'导出审查报告',sub:'预览 / 打印 PDF / Word (.docx)',icon:'file-check-2',run:()=>report()},
   {group:'操作',title:'查看 AI / MCP 审计轨迹',sub:'调用记录、耗时与人工决策时间线',icon:'shield-check',run:()=>showAuditTrail()},
   {group:'操作',title:'加载批量示例物料',sub:'导入 5 条日化示例 SKU 进入矩阵审查',icon:'plus',run:()=>{go('batch');loadBatchSamples()}},
-  {group:'操作',title:'切换界面语言（中 / EN）',sub:lang==='en'?'Switch to Simplified Chinese':'Switch UI to English',icon:'refresh-cw',run:()=>setLang(lang==='en'?'zh':'en')}
+  {group:'操作',title:'切换界面语言（中 / EN）',sub:lang==='en'?'Switch to Simplified Chinese':'Switch UI to English',icon:'refresh-cw',run:()=>setLang(lang==='en'?'zh':'en')},
+  {group:'操作',title:'切换浅色 / 暗色主题',sub:theme==='dark'?'Switch to Light Mode':'Switch to Neo-Dark Mode',icon:'sliders-horizontal',run:()=>setTheme(theme==='dark'?'light':'dark')}
  ]
  for(const item of [...nav,...actions]){
   if(!term||(item.title+' '+item.sub+' '+item.group).toLowerCase().includes(term))out.push(item)
